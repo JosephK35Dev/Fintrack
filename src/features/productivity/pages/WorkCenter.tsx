@@ -1,7 +1,7 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AlertTriangle, Bell, BellRing, CalendarDays, Check, CheckSquare, Clock3, Pencil, Pause, Play, Plus, RefreshCw, Trash2 } from 'lucide-react'
-import { WorkActivity, WorkMonitor, WorkTask, completeWorkReview, completeWorkTask, deleteWorkMonitor, deleteWorkTask, getWorkData, saveWorkMonitor, saveWorkTask, setWorkMonitorPaused, startWorkReview } from './services/trabajo'
-import './styles/screens.css'
+import { WorkActivity, WorkMonitor, WorkTask, completeWorkReview, completeWorkTask, deleteWorkMonitor, deleteWorkTask, getWorkData, saveWorkMonitor, saveWorkTask, setWorkMonitorPaused, startWorkReview } from '../services/trabajo'
+import '../../../styles/screens.css'
 
 type Props = { visible?: boolean }
 type TaskPriority = WorkTask['priority']

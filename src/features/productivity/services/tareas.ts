@@ -1,5 +1,5 @@
-import { supabase } from '../supabase'
-import type { Tarea } from '../lib'
+import { supabase } from '../../../supabase'
+import type { Tarea } from '../../../lib'
 
 export async function getTareas(): Promise<Tarea[]> {
     console.log('SUPABASE:', supabase)

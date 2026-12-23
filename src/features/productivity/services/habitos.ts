@@ -1,5 +1,5 @@
-import { supabase } from '../supabase'
-import { DIAS_SEMANA_TODOS, type Habito, type HabitoRegistro } from '../lib'
+import { supabase } from '../../../supabase'
+import { DIAS_SEMANA_TODOS, type Habito, type HabitoRegistro } from '../../../lib'
 
 export async function getHabitos(): Promise<Habito[]> {
   const { data, error } = await supabase

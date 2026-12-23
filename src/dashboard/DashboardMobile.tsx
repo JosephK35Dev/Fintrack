@@ -13,8 +13,8 @@ import {
 } from 'lucide-react'
 import { Store, Tarea, daysAgo, money, uid } from '../lib'
 import { useDashboardData } from '../features/finance/hooks/useDashboardData'
-import { marcarHabito, desmarcarHabito } from '../services/habitos'
-import { updateTarea } from '../services/tareas'
+import { marcarHabito, desmarcarHabito } from '../features/productivity/services/habitos'
+import { updateTarea } from '../features/productivity/services/tareas'
 import './dashboard-mobile.css'
 
 const COLORS = ['#70d6a5', '#3fa37a', '#9fe8c4', '#2f7d5c', '#56615b', '#a8b3ad', '#1f5a42', '#c9f2de']
