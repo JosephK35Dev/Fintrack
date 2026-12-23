@@ -1,4 +1,4 @@
-﻿import { Mov, Store, Tarea, daysAgo, signed, sum } from '../lib'
+import { Mov, Store, Tarea, daysAgo, signed, sum } from '../../../lib'
 
 const TODOS_LOS_DIAS = [1, 2, 3, 4, 5, 6, 7]
 

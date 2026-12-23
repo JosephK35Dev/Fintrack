@@ -63,29 +63,29 @@ import {
   createCartera,
   updateCartera,
   deleteCartera,
-} from './services/carteras'
+} from './features/finance/services/carteras'
 import {
   createCategoria,
   updateCategoria,
   deleteCategoria,
-} from './services/categorias'
+} from './features/finance/services/categorias'
 import {
   createMovimiento,
   updateMovimiento,
   deleteMovimiento,
-} from './services/movimientos'
+} from './features/finance/services/movimientos'
 import {
   getTransferencias,
   createTransferencia,
   deleteTransferencia,
-} from './services/transferencias'
+} from './features/finance/services/transferencias'
 
 import {
   getMetas,
   createMeta,
   updateMeta,
   deleteMeta,
-} from './services/metas'
+} from './features/finance/services/metas'
 import {
   getTareas,
   createTarea,
@@ -99,8 +99,8 @@ import {
   marcarHabito,
   desmarcarHabito,
 } from './services/habitos'
-import { saveMoto, uploadMotoImage, updateMotoImage } from './services/moto'
-import { useDashboardData } from './hooks/useDashboardData'
+import { saveMoto, uploadMotoImage, updateMotoImage } from './features/moto/services/moto'
+import { useDashboardData } from './features/finance/hooks/useDashboardData'
 import './styles/dashboard-desktop.css'
 import './styles/dashboard-mobile.css'
 import './styles/screens.css'
@@ -108,12 +108,12 @@ import {
   createMantenimientoMoto,
   updateMantenimientoMoto,
   deleteMantenimientoMoto,
-} from './services/mantenimientosMoto'
+} from './features/moto/services/mantenimientosMoto'
 import {
   createGastoMoto,
   updateGastoMoto,
   deleteGastoMoto,
-} from './services/gastosMoto'
+} from './features/moto/services/gastosMoto'
 import { DashboardMobile } from './dashboard/DashboardMobile'
 export { DashboardMobile }
 

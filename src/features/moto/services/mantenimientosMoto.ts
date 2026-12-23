@@ -1,5 +1,5 @@
-import { supabase } from '../supabase'
-import type { MantenimientoMoto } from '../lib'
+import { supabase } from '../../../supabase'
+import type { MantenimientoMoto } from '../../../lib'
 
 type MantenimientoRow = Omit<MantenimientoMoto, 'kilometraje' | 'costo' | 'notas'> & {
   kilometraje: number | string

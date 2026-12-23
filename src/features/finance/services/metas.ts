@@ -1,5 +1,5 @@
-import { supabase } from '../supabase'
-import type { Meta } from '../lib'
+import { supabase } from '../../../supabase'
+import type { Meta } from '../../../lib'
 
 type MetaRow = {
     id: string

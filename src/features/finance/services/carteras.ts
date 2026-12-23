@@ -1,5 +1,5 @@
-import { supabase } from '../supabase'
-import type { Cartera } from '../lib'
+import { supabase } from '../../../supabase'
+import type { Cartera } from '../../../lib'
 
 export async function getCarteras(): Promise<Cartera[]> {
     const { data, error } = await supabase

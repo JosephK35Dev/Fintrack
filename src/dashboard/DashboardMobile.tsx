@@ -12,7 +12,7 @@ import {
   Flame,
 } from 'lucide-react'
 import { Store, Tarea, daysAgo, money, uid } from '../lib'
-import { useDashboardData } from '../hooks/useDashboardData'
+import { useDashboardData } from '../features/finance/hooks/useDashboardData'
 import { marcarHabito, desmarcarHabito } from '../services/habitos'
 import { updateTarea } from '../services/tareas'
 import './dashboard-mobile.css'

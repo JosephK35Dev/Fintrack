@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { LoaderCircle, LogOut, Wallet } from 'lucide-react'
-import { supabase } from './supabase'
+import { supabase } from '../../supabase'
 
 type AuthGateProps = {
   children: React.ReactNode

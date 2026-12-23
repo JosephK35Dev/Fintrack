@@ -1,5 +1,5 @@
-import { supabase } from '../supabase'
-import type { MotoInfo } from '../lib'
+import { supabase } from '../../../supabase'
+import type { MotoInfo } from '../../../lib'
 
 type MotoRow = {
   id: number

@@ -47,25 +47,25 @@ import {
 } from './Pages'
 import { CentroTrabajo } from './WorkCenter'
 
-import { getCarteras } from './services/carteras'
+import { getCarteras } from './features/finance/services/carteras'
 
-import { getCategorias } from './services/categorias'
+import { getCategorias } from './features/finance/services/categorias'
 
 import {
   getMovimientos,
   createMovimiento,
   updateMovimiento,
-} from './services/movimientos'
+} from './features/finance/services/movimientos'
 
-import { createTransferencia, getTransferencias } from './services/transferencias'
+import { createTransferencia, getTransferencias } from './features/finance/services/transferencias'
 
-import { getMetas } from './services/metas'
+import { getMetas } from './features/finance/services/metas'
 
 import { getTareas } from './services/tareas'
 import { getHabitos, getRegistrosHabitos } from './services/habitos'
-import { getMoto } from './services/moto'
-import { getMantenimientosMoto } from './services/mantenimientosMoto'
-import { getGastosMoto } from './services/gastosMoto'
+import { getMoto } from './features/moto/services/moto'
+import { getMantenimientosMoto } from './features/moto/services/mantenimientosMoto'
+import { getGastosMoto } from './features/moto/services/gastosMoto'
 
 const NAV = {
   finanzas: [

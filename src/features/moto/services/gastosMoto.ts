@@ -1,5 +1,5 @@
-import { supabase } from '../supabase'
-import type { GastoMoto } from '../lib'
+import { supabase } from '../../../supabase'
+import type { GastoMoto } from '../../../lib'
 
 type GastoRow = Omit<GastoMoto, 'valor'> & { valor: number | string }
 

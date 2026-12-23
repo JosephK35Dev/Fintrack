@@ -1,5 +1,5 @@
-import { supabase } from '../supabase'
-import type { Transferencia } from '../lib'
+import { supabase } from '../../../supabase'
+import type { Transferencia } from '../../../lib'
 
 type TransferenciaDB = {
   id: string

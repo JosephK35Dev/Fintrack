@@ -1,5 +1,5 @@
-import { supabase } from '../supabase'
-import type { Mov } from '../lib'
+import { supabase } from '../../../supabase'
+import type { Mov } from '../../../lib'
 
 type MovimientoDB = {
   id: string
