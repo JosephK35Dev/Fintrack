@@ -7,6 +7,8 @@ export interface Mov {
   desc: string
   tipo: Tipo
   monto: number
+  gmfAplicado?: boolean
+  gmfMonto?: number
   fecha: string
   cat: string
   cartera?: string
@@ -17,6 +19,7 @@ export interface Cartera {
   nombre: string
   saldoInicial: number
   incluirEnTotal: boolean
+  aplicaGmf: boolean
 }
 
 export interface Meta {
@@ -68,6 +71,24 @@ export interface Transferencia {
   fecha: string
 }
 
+export interface AbonoPrestamo {
+  id: string
+  prestamoId: string
+  monto: number
+  fecha: string
+  carteraId: string
+}
+
+export interface Prestamo {
+  id: string
+  persona: string
+  monto: number
+  fecha: string
+  carteraId: string
+  nota: string | null
+  abonos: AbonoPrestamo[]
+}
+
 export type AlertVariant = 'info' | 'warning' | 'danger'
 
 export interface AlertOptions {
@@ -94,6 +115,9 @@ export interface Store {
 
   transfers: Transferencia[]
   setTransfers: (t: Transferencia[]) => void
+
+  prestamos: Prestamo[]
+  setPrestamos: (prestamos: Prestamo[]) => void
 
   saldo: (id: string) => number
   openMov: (m?: Mov) => void
@@ -140,7 +164,10 @@ export const money = (n: number) =>
 export const signed = (m: Mov) =>
   m.tipo === 'ingreso'
     ? m.monto
-    : -m.monto
+    : -(m.monto + (m.gmfMonto ?? 0))
+
+export const totalMovimiento = (m: Mov) =>
+  m.monto + (m.tipo === 'gasto' ? (m.gmfMonto ?? 0) : 0)
 
 export const daysAgo = (o: number) => {
   const x = new Date()
@@ -154,7 +181,7 @@ export const sum = (
 ) =>
   ms
     .filter(m => m.tipo === t)
-    .reduce((a, m) => a + m.monto, 0)
+    .reduce((a, m) => a + totalMovimiento(m), 0)
 
 export const INIT_CATS = [
   'Salario',
@@ -172,24 +199,28 @@ export const INIT_CARTS: Cartera[] = [
     nombre: 'Nequi',
     saldoInicial: 868000,
     incluirEnTotal: true,
+    aplicaGmf: false,
   },
   {
     id: 'banco',
     nombre: 'Bancolombia',
     saldoInicial: 1700000,
     incluirEnTotal: true,
+    aplicaGmf: false,
   },
   {
     id: 'efectivo',
     nombre: 'Cartera real',
     saldoInicial: 460000,
     incluirEnTotal: true,
+    aplicaGmf: false,
   },
   {
     id: 'alcancia',
     nombre: 'Alcancía',
     saldoInicial: 970000,
     incluirEnTotal: false,
+    aplicaGmf: false,
   },
 ]
 

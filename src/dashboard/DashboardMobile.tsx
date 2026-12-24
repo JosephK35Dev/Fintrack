@@ -9,7 +9,7 @@ import {
   Eye,
   EyeOff,
 } from 'lucide-react'
-import { Store, daysAgo, money, uid } from '../lib'
+import { Store, daysAgo, money, totalMovimiento, uid } from '../lib'
 import { useDashboardData } from '../features/finance/hooks/useDashboardData'
 import './dashboard-mobile.css'
 
@@ -267,7 +267,7 @@ export function DashboardMobile({
                       <small>{m.cat}{cartera ? `, ${cartera.nombre}` : ''}</small>
                     </div>
                     <span className={`mb-amt ${ingreso ? 'mb-p' : 'mb-n'}`}>
-                      {ingreso ? '+' : '−'}{mask(m.monto)}
+                      {ingreso ? '+' : '−'}{mask(totalMovimiento(m))}
                     </span>
                   </div>
                 </Fragment>

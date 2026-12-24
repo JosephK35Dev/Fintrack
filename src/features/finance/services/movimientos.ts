@@ -6,6 +6,8 @@ type MovimientoDB = {
   descripcion: string
   tipo: Mov['tipo']
   monto: number | string
+  gmf_aplicado?: boolean | null
+  gmf_monto?: number | string | null
   fecha: string
   cartera_id: string | null
   categoria_id: string | null
@@ -25,6 +27,8 @@ function mapMovimiento(m: MovimientoDB): Mov {
     desc: m.descripcion,
     tipo: m.tipo,
     monto: Number(m.monto),
+    gmfAplicado: m.gmf_aplicado ?? false,
+    gmfMonto: Number(m.gmf_monto ?? 0),
     fecha: m.fecha,
     cat: categoria ?? 'Otros',
     cartera: m.cartera_id ?? undefined,
@@ -39,6 +43,8 @@ export async function getMovimientos(): Promise<Mov[]> {
       descripcion,
       tipo,
       monto,
+      gmf_aplicado,
+      gmf_monto,
       fecha,
       cartera_id,
       categoria_id,
@@ -68,6 +74,8 @@ export async function createMovimiento(
       descripcion: movimiento.desc,
       tipo: movimiento.tipo,
       monto: movimiento.monto,
+      gmf_aplicado: movimiento.tipo === 'gasto' && Boolean(movimiento.gmfAplicado),
+      gmf_monto: movimiento.tipo === 'gasto' && movimiento.gmfAplicado ? (movimiento.gmfMonto ?? 0) : 0,
       fecha: movimiento.fecha,
       cartera_id: movimiento.cartera || null,
       categoria_id: categoriaId,
@@ -77,6 +85,8 @@ export async function createMovimiento(
       descripcion,
       tipo,
       monto,
+      gmf_aplicado,
+      gmf_monto,
       fecha,
       cartera_id,
       categoria_id,
@@ -103,6 +113,8 @@ export async function updateMovimiento(
       descripcion: movimiento.desc,
       tipo: movimiento.tipo,
       monto: movimiento.monto,
+      gmf_aplicado: movimiento.tipo === 'gasto' && Boolean(movimiento.gmfAplicado),
+      gmf_monto: movimiento.tipo === 'gasto' && movimiento.gmfAplicado ? (movimiento.gmfMonto ?? 0) : 0,
       fecha: movimiento.fecha,
       cartera_id: movimiento.cartera || null,
       categoria_id: categoriaId,
@@ -113,6 +125,8 @@ export async function updateMovimiento(
       descripcion,
       tipo,
       monto,
+      gmf_aplicado,
+      gmf_monto,
       fecha,
       cartera_id,
       categoria_id,

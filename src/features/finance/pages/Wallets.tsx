@@ -26,6 +26,7 @@ export function Carteras({ s }: { s: Store }) {
           nombre: edit.nombre.trim(),
           saldoInicial: edit.saldoInicial,
           incluirEnTotal: edit.incluirEnTotal,
+          aplicaGmf: edit.aplicaGmf,
         })
 
         s.setCarts([...s.carts, nueva])
@@ -204,6 +205,7 @@ export function Carteras({ s }: { s: Store }) {
                 nombre: '',
                 saldoInicial: 0,
                 incluirEnTotal: true,
+                aplicaGmf: false,
               })
             }
           >
@@ -319,7 +321,7 @@ export function Carteras({ s }: { s: Store }) {
         <Modal
           title={isNew ? 'Nueva cartera' : 'Editar cartera'}
           onClose={() => setEdit(null)}
-          position="top"
+          position="lower"
         >
           <div className="space-y-3">
             <Field label="Nombre">
@@ -354,6 +356,19 @@ export function Carteras({ s }: { s: Store }) {
               />
 
               Incluir en balance total
+            </label>
+
+            <label className="flex items-start gap-2 text-sm text-mute">
+              <input
+                type="checkbox"
+                className="mt-0.5 accent-[#70d6a5]"
+                checked={edit.aplicaGmf}
+                onChange={e => setEdit({ ...edit, aplicaGmf: e.target.checked })}
+              />
+              <span>
+                Esta cartera cobra 4×1000 en egresos
+                <small className="mt-1 block text-xs">Los egresos nuevos lo aplican por defecto; puedes desactivarlo en cada movimiento.</small>
+              </span>
             </label>
 
             <button

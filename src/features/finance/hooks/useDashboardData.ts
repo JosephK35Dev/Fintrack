@@ -1,4 +1,4 @@
-import { Mov, Store, daysAgo, signed, sum } from '../../../lib'
+import { Mov, Store, daysAgo, signed, sum, totalMovimiento } from '../../../lib'
 
 const clave = (d: Date) =>
   [
@@ -13,7 +13,7 @@ export const ordenarMovs = (ms: Mov[]) =>
 export const gastosPorCategoria = (ms: Mov[]) => {
   const o: Record<string, number> = {}
   ms.filter(m => m.tipo === 'gasto').forEach(m => {
-    o[m.cat] = (o[m.cat] || 0) + m.monto
+    o[m.cat] = (o[m.cat] || 0) + totalMovimiento(m)
   })
   return Object.entries(o)
     .map(([name, value]) => ({ name, value }))

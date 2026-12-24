@@ -16,6 +16,7 @@ export async function getCarteras(): Promise<Cartera[]> {
         nombre: c.nombre,
         saldoInicial: Number(c.saldo_inicial),
         incluirEnTotal: c.incluir_total,
+        aplicaGmf: c.aplica_gmf ?? false,
     }))
 }
 
@@ -28,6 +29,7 @@ export async function createCartera(
             nombre: cartera.nombre,
             saldo_inicial: cartera.saldoInicial,
             incluir_total: cartera.incluirEnTotal,
+            aplica_gmf: cartera.aplicaGmf,
         })
         .select()
         .single()
@@ -41,6 +43,7 @@ export async function createCartera(
         nombre: data.nombre,
         saldoInicial: Number(data.saldo_inicial),
         incluirEnTotal: data.incluir_total,
+        aplicaGmf: data.aplica_gmf ?? false,
     }
 }
 
@@ -53,6 +56,7 @@ export async function updateCartera(
             nombre: cartera.nombre,
             saldo_inicial: cartera.saldoInicial,
             incluir_total: cartera.incluirEnTotal,
+            aplica_gmf: cartera.aplicaGmf,
         })
         .eq('id', cartera.id)
         .select()
@@ -67,6 +71,7 @@ export async function updateCartera(
         nombre: data.nombre,
         saldoInicial: Number(data.saldo_inicial),
         incluirEnTotal: data.incluir_total,
+        aplicaGmf: data.aplica_gmf ?? false,
     }
 }
 

@@ -47,12 +47,27 @@ export function MovModal({
       fecha: daysAgo(0),
       cat: s.cats[0] ?? '',
       cartera: undefined,
+      gmfAplicado: false,
+      gmfMonto: 0,
     }
   )
 
-  const up = (p: Partial<Mov>) => setF({ ...f, ...p })
+  const up = (p: Partial<Mov>) => setF(current => {
+    const next = { ...current, ...p }
+    if ('cartera' in p) {
+      const cartera = s.carts.find(c => c.id === next.cartera)
+      next.gmfAplicado = next.tipo === 'gasto' && Boolean(cartera?.aplicaGmf)
+    }
+    if ('tipo' in p) {
+      const cartera = s.carts.find(c => c.id === next.cartera)
+      next.gmfAplicado = next.tipo === 'gasto' && Boolean(cartera?.aplicaGmf)
+    }
+    return next
+  })
 
   const ok = f.desc.trim() && f.monto > 0 && f.fecha
+  const carteraSeleccionada = s.carts.find(c => c.id === f.cartera)
+  const gmfMonto = f.tipo === 'gasto' && f.gmfAplicado ? Math.round(f.monto * 4 / 1000) : 0
 
   return (
     <Modal
@@ -127,6 +142,26 @@ export function MovModal({
           </Field>
         </div>
 
+        {f.tipo === 'gasto' && carteraSeleccionada && (
+          <div className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-3">
+            <label className="flex items-start gap-2 text-sm text-mute">
+              <input
+                type="checkbox"
+                className="mt-0.5 accent-[#70d6a5]"
+                checked={Boolean(f.gmfAplicado)}
+                onChange={e => up({ gmfAplicado: e.target.checked })}
+              />
+              <span>Aplicar 4×1000 a este egreso{carteraSeleccionada.aplicaGmf ? ' (activo por defecto)' : ''}</span>
+            </label>
+            {f.gmfAplicado && f.monto > 0 && (
+              <div className="mt-2 space-y-1 border-t border-white/[0.07] pt-2 text-xs text-mute">
+                <div className="flex justify-between"><span>4×1000 estimado</span><span>{money(gmfMonto)}</span></div>
+                <div className="flex justify-between font-medium text-ink"><span>Total descontado de la cartera</span><span>{money(f.monto + gmfMonto)}</span></div>
+              </div>
+            )}
+          </div>
+        )}
+
         <Field label="Categoría">
           <select
             className={inp}
@@ -143,7 +178,7 @@ export function MovModal({
         <button
           disabled={!ok}
           className={`${btn} w-full justify-center`}
-          onClick={() => onSave({ ...f, desc: f.desc.trim() })}
+          onClick={() => onSave({ ...f, desc: f.desc.trim(), gmfMonto })}
         >
           Guardar
         </button>
@@ -369,7 +404,7 @@ export function Movimientos({ s }: { s: Store }) {
       {list.length ? (
         grupos.map(g => {
           const neto = g.items.reduce(
-            (a, m) => a + (m.tipo === 'ingreso' ? m.monto : -m.monto),
+            (a, m) => a + (m.tipo === 'ingreso' ? m.monto : -(m.monto + (m.gmfMonto ?? 0))),
             0
           )
           return (
@@ -399,11 +434,12 @@ export function Movimientos({ s }: { s: Store }) {
                         <small>
                           <span className="ui-tag">{m.cat}</span>
                           {cartera?.nombre ?? 'Sin cartera'}
+                          {m.gmfAplicado && (m.gmfMonto ?? 0) > 0 && <span className="ml-2 text-mute">Incluye 4×1000: {money(m.gmfMonto ?? 0)}</span>}
                         </small>
                       </span>
                       <span className={`ui-amt ${ing ? 'ui-p' : 'ui-n'}`}>
                         {ing ? '+' : '−'}
-                        {money(m.monto)}
+                        {money(m.monto + (ing ? 0 : (m.gmfMonto ?? 0)))}
                       </span>
                     </button>
 

@@ -59,7 +59,7 @@ export const btnGhost = `
 
 export const tip = {
   contentStyle: {
-    background: 'rgba(16, 21, 24, 0.95)',
+    background: 'rgba(17, 22, 25, 0.95)',
     border: '1px solid rgba(255,255,255,0.09)',
     borderRadius: 12,
     color: '#f4f6f5',
@@ -85,7 +85,7 @@ export const Card = ({
       relative overflow-hidden
       rounded-2xl
       border border-white/[0.075]
-      bg-[linear-gradient(145deg,rgba(255,255,255,0.035),transparent_44%),rgba(16,21,24,0.76)]
+      bg-[#111619]
       p-5
       shadow-[0_1px_0_rgba(255,255,255,0.045)_inset,0_18px_45px_-28px_rgba(0,0,0,0.9)]
       backdrop-blur-xl
@@ -162,13 +162,13 @@ export function Modal({
   position?: 'bottom' | 'center' | 'raised' | 'lower' | 'top'
 }) {
   const centered = position !== 'bottom'
-  const verticalPosition = position === 'top'
-    ? 'items-start px-4 pt-[calc(6rem+env(safe-area-inset-top))] pb-4 md:items-center md:p-4'
-    : position === 'lower'
-      ? 'items-center px-4 pt-[calc(20rem+env(safe-area-inset-top))] pb-4 md:items-center md:p-4'
-      : centered
-        ? `items-center px-4 pt-4 ${position === 'raised' ? 'pb-12' : 'pb-4'} md:items-center md:p-4`
-        : 'items-end p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] md:items-center md:p-4'
+  const verticalPosition = centered
+    ? position === 'top'
+      ? 'items-start px-4 pt-[calc(6rem+env(safe-area-inset-top))] pb-4 md:items-center md:p-4'
+      : position === 'lower'
+        ? 'items-center px-4 pt-[calc(20rem+env(safe-area-inset-top))] pb-4 md:items-center md:p-4'
+        : `items-center px-4 pt-4 ${position === 'raised' ? 'pb-12' : 'pb-4'} md:items-center md:p-4`
+    : 'items-end p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] md:items-center md:p-4'
 
   return (
     <div

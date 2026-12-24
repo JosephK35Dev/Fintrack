@@ -3,9 +3,9 @@
 
 
 :root {
-  --dashboard-bg: #060707;
-  --dashboard-surface: #0d0f0e;
-  --dashboard-raised: #131615;
+  --dashboard-bg: #0a0d0f;
+  --dashboard-surface: #111619;
+  --dashboard-raised: #161d21;
   --dashboard-line: rgba(255, 255, 255, .07);
   --dashboard-line-strong: rgba(255, 255, 255, .13);
   --dashboard-ink: #f3f6f4;
@@ -22,9 +22,9 @@
 @keyframes dashboard-fade { to { opacity: 1 } }
 @keyframes dashboard-in { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
 @theme {
-  --color-bg: #060707;
-  --color-surface: #101518;
-  --color-hover: #151b1e;
+  --color-bg: #0a0d0f;
+  --color-surface: #111619;
+  --color-hover: #161d21;
   --color-brand: #70d6a5;
   --color-ink: #f4f6f5;
   --color-mute: #8f9a95;
@@ -36,7 +36,7 @@
 * { box-sizing: border-box; }
 
 html {
-  background: #080b0d;
+  background: #0a0d0f;
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
 }
@@ -45,10 +45,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100dvh;
-  background:
-    radial-gradient(circle at 8% -5%, rgba(112, 214, 165, 0.08), transparent 30%),
-    radial-gradient(circle at 95% 10%, rgba(90, 120, 255, 0.05), transparent 26%),
-    #080b0d;
+  background: #0a0d0f;
   background-attachment: fixed;
   color: #f4f6f5;
   font-family: var(--font-sans);
@@ -72,7 +69,7 @@ h1, h2, h3, p, span { font-variant-numeric: tabular-nums; }
 }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; }
 
-select option { background: #101518; color: #f4f6f5; }
+select option { background: #111619; color: #f4f6f5; }
 select option:checked { background: #1a2521; color: #70d6a5; }
 
 /* Scrollbar */
@@ -87,13 +84,13 @@ select option:checked { background: #1a2521; color: #70d6a5; }
 ::selection { background: rgba(112, 214, 165, 0.25); color: #f4f6f5; }
 
 .glass {
-  background: rgba(16, 21, 24, 0.72);
+  background: rgba(17, 22, 25, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.06);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }
 .glass-soft {
-  background: rgba(255, 255, 255, 0.025);
+  background: #111619;
   border: 1px solid rgba(255, 255, 255, 0.055);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -163,6 +160,7 @@ select option:checked { background: #1a2521; color: #70d6a5; }
 .app-view--metas { --view-accent: #d1a5ff; }
 .app-view--analisis { --view-accent: #70d6a5; }
 .app-view--config { --view-accent: #aab8bf; }
+.app-view--presupuesto { --view-accent: #70d6a5; }
 .app-view--motopage { --view-accent: #ff9b72; }
 .app-view input:not([type="checkbox"]),
 .app-view select,

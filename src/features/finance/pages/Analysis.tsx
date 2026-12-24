@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Inbox, Target } from 'lucide-react'
-import { Store, daysAgo, money, sum } from '../../../lib'
+import { Store, daysAgo, money, sum, totalMovimiento } from '../../../lib'
 import { tip } from '../../../shared/ui'
 import { CatChart } from './Dashboard'
 import { PERIODS } from './Goals'
@@ -17,7 +17,7 @@ export function Analisis({ s }: { s: Store }) {
   ms.forEach(m => {
     const k = m.fecha.slice(0, grp)
     ev[k] ??= { k, Ingresos: 0, Gastos: 0 }
-    ev[k][m.tipo === 'ingreso' ? 'Ingresos' : 'Gastos'] += m.monto
+    ev[k][m.tipo === 'ingreso' ? 'Ingresos' : 'Gastos'] += totalMovimiento(m)
   })
 
   const data = Object.values(ev).sort((a, b) => a.k.localeCompare(b.k))

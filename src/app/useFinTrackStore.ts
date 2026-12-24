@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { AlertOptions, GastoMoto, Meta, MotoInfo, MantenimientoMoto, Mov, Store, Transferencia, signed } from '../lib'
+import { AlertOptions, GastoMoto, Meta, MotoInfo, MantenimientoMoto, Mov, Prestamo, Store, Transferencia, signed } from '../lib'
 import { getCarteras } from '../features/finance/services/carteras'
 import { getCategorias } from '../features/finance/services/categorias'
 import { getMovimientos } from '../features/finance/services/movimientos'
 import { getTransferencias } from '../features/finance/services/transferencias'
+import { getPrestamos } from '../features/finance/services/prestamos'
 import { getMetas } from '../features/finance/services/metas'
 import { getMoto } from '../features/moto/services/moto'
 import { getMantenimientosMoto } from '../features/moto/services/mantenimientosMoto'
@@ -130,6 +131,16 @@ export function useFinTrackStore() {
   const [transfers, setTransfers] =
     useState<Transferencia[]>([])
 
+  const [prestamos, setPrestamos] = useState<Prestamo[]>([])
+
+  useEffect(() => {
+    let alive = true
+    getPrestamos()
+      .then(data => { if (alive) setPrestamos(data) })
+      .catch(error => console.error('No se pudieron cargar los préstamos:', error))
+    return () => { alive = false }
+  }, [])
+
   useEffect(() => {
     const loadTransferencias = async () => {
       try {
@@ -228,7 +239,16 @@ export function useFinTrackStore() {
       }
 
       return a
-    }, 0)
+    }, 0) -
+
+    prestamos
+      .filter(prestamo => prestamo.carteraId === id)
+      .reduce((total, prestamo) => total + prestamo.monto, 0) +
+
+    prestamos
+      .flatMap(prestamo => prestamo.abonos)
+      .filter(abono => abono.carteraId === id)
+      .reduce((total, abono) => total + abono.monto, 0)
 
   // ─────────────────────────────────────
   // STORE GLOBAL
@@ -256,6 +276,9 @@ export function useFinTrackStore() {
 
     transfers,
     setTransfers,
+
+    prestamos,
+    setPrestamos,
 
     saldo,
 

@@ -23,7 +23,7 @@ import {
   YAxis,
 } from 'recharts'
 import type { Mov, Store } from '../../../lib'
-import { money } from '../../../lib'
+import { money, totalMovimiento } from '../../../lib'
 import { useDashboardData } from '../hooks/useDashboardData'
 import { deleteMovimiento } from '../services/movimientos'
 import { Card, COLORS, Empty, IconBtn, tip, Title } from '../../../shared/ui'
@@ -32,7 +32,7 @@ const byCat = (ms: Mov[]) => {
 
   ms
     .filter(m => m.tipo === 'gasto')
-    .forEach(m => (o[m.cat] = (o[m.cat] || 0) + m.monto))
+    .forEach(m => (o[m.cat] = (o[m.cat] || 0) + totalMovimiento(m)))
 
   return Object.entries(o)
     .map(([name, value]) => ({ name, value }))
@@ -154,7 +154,7 @@ function MovRow({
           `}
       >
         {m.tipo === 'ingreso' ? '+' : '-'}
-        {money(m.monto)}
+        {money(totalMovimiento(m))}
       </span>
 
       {actions && (
@@ -241,7 +241,7 @@ export function Dashboard({ s, onNavigate }: { s: Store; onNavigate?: (page: 'mo
       <div className="dk-card dk-flow dk-in" style={{ '--i': 3 } as React.CSSProperties}><div><h2>Este mes</h2><p className="dk-sub">Cómo se reparte tu dinero</p></div><div className="dk-stat"><span className="dk-ic dk-g"><ArrowDownLeft size={19} /></span><div><span>Ingresos</span><b>{mask(ingresosMes)}</b></div></div><div className="dk-stat"><span className="dk-ic dk-r"><ArrowUpRight size={19} /></span><div><span>Gastos</span><b>{mask(gastosMes)}</b></div></div><div><div className="dk-split"><i style={{ width: `${pctIngresos}%` }} /></div><div className="dk-splitl"><span>{pctIngresos}% ingresos</span><span>{100 - pctIngresos}% gastos</span></div></div></div>
     </section>
     <section className="dk-wallets">{s.carts.length ? s.carts.map((c, i) => <div key={c.id} className="dk-card dk-w dk-in" style={{ '--i': 4 + i * .4 } as React.CSSProperties}><div className="dk-r"><span>{c.nombre}</span><i className={`dk-d${c.incluirEnTotal ? '' : ' dk-off'}`} /></div><b>{mask(s.saldo(c.id))}</b><small>{c.incluirEnTotal ? 'Incluida en el balance' : 'Fuera del balance'}</small></div>) : <div className="dk-card">Todavía no tienes carteras.</div>}</section>
-    <section className="dk-grid dk-bottom"><div className="dk-card dk-in" style={{ '--i': 7 } as React.CSSProperties}><h2>Movimientos recientes</h2><p className="dk-sub">Tus últimos registros</p><div style={{ marginTop: 8 }}>{movimientosRecientes.length ? movimientosRecientes.map(m => { const c = s.carts.find(x => x.id === m.cartera); const ing = m.tipo === 'ingreso'; return <div key={m.id} className="dk-mv"><span className={`dk-ic ${ing ? 'dk-g' : 'dk-r'}`}>{ing ? <ArrowDownLeft size={16} /> : <ArrowUpRight size={16} />}</span><div className="dk-m"><p>{m.desc}</p><span>{formatFecha(m.fecha)}, {m.cat}{c ? `, ${c.nombre}` : ''}</span></div><span className={`dk-amt ${ing ? 'dk-p' : 'dk-n'}`}>{ing ? '+' : '−'}{mask(m.monto)}</span></div> }) : <p className="dk-sub">Sin movimientos todavía. Registra el primero.</p>}</div></div>
+    <section className="dk-grid dk-bottom"><div className="dk-card dk-in" style={{ '--i': 7 } as React.CSSProperties}><h2>Movimientos recientes</h2><p className="dk-sub">Tus últimos registros</p><div style={{ marginTop: 8 }}>{movimientosRecientes.length ? movimientosRecientes.map(m => { const c = s.carts.find(x => x.id === m.cartera); const ing = m.tipo === 'ingreso'; return <div key={m.id} className="dk-mv"><span className={`dk-ic ${ing ? 'dk-g' : 'dk-r'}`}>{ing ? <ArrowDownLeft size={16} /> : <ArrowUpRight size={16} />}</span><div className="dk-m"><p>{m.desc}</p><span>{formatFecha(m.fecha)}, {m.cat}{c ? `, ${c.nombre}` : ''}</span></div><span className={`dk-amt ${ing ? 'dk-p' : 'dk-n'}`}>{ing ? '+' : '−'}{mask(totalMovimiento(m))}</span></div> }) : <p className="dk-sub">Sin movimientos todavía. Registra el primero.</p>}</div></div>
       <div className="dk-card dk-in" style={{ '--i': 8 } as React.CSSProperties}><h2>Gastos por categoría</h2><p className="dk-sub">Distribución de tus gastos</p>{segmentos.length ? <div className="dk-donut"><svg viewBox="0 0 150 150" className={categoryHover ? 'dk-f' : ''} onPointerLeave={() => setCategoryHover(null)}><circle cx="75" cy="75" r="56" stroke="var(--dk-raise)" strokeWidth="16" fill="none" />{segmentos.map(x => <circle key={x.name} className={categoryHover === x.name ? 'dk-hl' : ''} onPointerEnter={() => setCategoryHover(x.name)} cx="75" cy="75" r="56" stroke={x.color} strokeWidth="16" fill="none" strokeDasharray={`${Math.max(0, x.len - 3)} ${circ}`} strokeDashoffset={-x.off} />)}</svg><div className="dk-leg">{segmentos.slice(0, 6).map(x => <div key={x.name} onPointerEnter={() => setCategoryHover(x.name)} onPointerLeave={() => setCategoryHover(null)}><i style={{ background: x.color }} />{x.name}<em>{Math.round(x.value / sumaCategorias * 100)}%</em></div>)}</div></div> : <p className="dk-sub">Aún no hay gastos para mostrar.</p>}</div></section>
     <section className="dk-card dk-in" style={{ '--i': 9 } as React.CSSProperties}><div className="dk-moto"><div className="dk-mimg">{s.moto?.imagenUrl ? <img src={s.moto.imagenUrl} alt={s.moto.nombre} /> : <Bike size={42} />}</div><div className="dk-info"><h3>{s.moto?.nombre ?? 'Mi moto'}</h3><p className="dk-sub">{s.moto ? `${s.moto.marca}, ${s.moto.anio}` : 'Datos de tu motocicleta'}</p>{s.moto ? <div className="dk-facts"><span><b>{s.moto.kilometrajeActual.toLocaleString('es-CO')} km</b> recorridos</span><span>Último cambio de aceite <b>{formatFecha(s.moto.fechaUltimoCambioAceite)}</b></span></div> : <div className="dk-facts">Aún no hay información registrada.</div>}</div><button className="dk-ghost" onClick={() => onNavigate?.('moto')}>Ver moto <ChevronRight size={15} /></button></div></section>
   </div></div>
