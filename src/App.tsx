@@ -6,10 +6,9 @@ import { useFinTrackStore } from './app/useFinTrackStore'
 import { NAV, TABS } from './app/navigation'
 import { Mov, Transferencia } from './lib'
 import { Analisis, AlertModal, Carteras, Dashboard, DashboardMobile, Metas, MotoPage, MovModal, Movimientos, TransferModal } from './Pages'
-import { CentroTrabajo } from './features/productivity/pages/WorkCenter'
 import { createMovimiento, updateMovimiento } from './features/finance/services/movimientos'
 import { createTransferencia } from './features/finance/services/transferencias'
-import { Config, Tareas, Habitos } from './features/productivity/pages/ProductivityPages'
+import { Config } from './features/finance/pages/ConfigCategories'
 export default function App() {
 
   const [showMore, setShowMore] =
@@ -175,11 +174,8 @@ export default function App() {
         {page === 'carts' && <Carteras s={s} />}
         {page === 'metas' && <Metas s={s} />}
         {page === 'analisis' && <Analisis s={s} />}
-        {page === 'tareas' && <Tareas s={s} />}
-        {page === 'habitos' && <Habitos s={s} />}
         {page === 'moto' && <MotoPage s={s} />}
         {page === 'config' && <Config s={s} />}
-        <CentroTrabajo visible={page === 'trabajo'} />
       </main>
 
       {/* Mobile finance menu */}
@@ -245,7 +241,7 @@ export default function App() {
 
           <div className="grid grid-cols-2 gap-2">
 
-            {[...NAV.finanzas, ...NAV.productividad, ...NAV.personal].map(n => (
+            {[...NAV.finanzas, ...NAV.personal].map(n => (
               <button
                 key={n.id}
                 onClick={() => {

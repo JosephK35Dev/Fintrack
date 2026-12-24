@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react'
-import { AlertOptions, GastoMoto, Habito, HabitoRegistro, Meta, MotoInfo, MantenimientoMoto, Mov, Store, Tarea, Transferencia, signed } from '../lib'
+import { AlertOptions, GastoMoto, Meta, MotoInfo, MantenimientoMoto, Mov, Store, Transferencia, signed } from '../lib'
 import { getCarteras } from '../features/finance/services/carteras'
 import { getCategorias } from '../features/finance/services/categorias'
 import { getMovimientos } from '../features/finance/services/movimientos'
 import { getTransferencias } from '../features/finance/services/transferencias'
 import { getMetas } from '../features/finance/services/metas'
-import { getTareas } from '../features/productivity/services/tareas'
-import { getHabitos, getRegistrosHabitos } from '../features/productivity/services/habitos'
 import { getMoto } from '../features/moto/services/moto'
 import { getMantenimientosMoto } from '../features/moto/services/mantenimientosMoto'
 import { getGastosMoto } from '../features/moto/services/gastosMoto'
@@ -171,66 +169,6 @@ export function useFinTrackStore() {
 
 
   // ─────────────────────────────────────
-  // TAREAS
-  // ─────────────────────────────────────
-
-  const [tareas, setTareas] =
-    useState<Tarea[]>([])
-
-  useEffect(() => {
-    const loadTareas = async () => {
-      try {
-        const data =
-          await getTareas()
-
-        setTareas(data)
-      } catch (error) {
-        console.error(
-          'ERROR CARGANDO TAREAS:',
-          error
-        )
-
-        setAlert({
-          title: 'Error',
-          message:
-            'No se pudieron cargar las tareas desde Supabase.',
-          variant: 'danger',
-          confirmText: 'Entendido',
-        })
-      }
-    }
-
-    loadTareas()
-  }, [])
-
-  // HÁBITOS
-  const [habitos, setHabitos] = useState<Habito[]>([])
-  const [registrosHabitos, setRegistrosHabitos] =
-    useState<HabitoRegistro[]>([])
-
-  useEffect(() => {
-    const loadHabitos = async () => {
-      try {
-        const [habitosData, registrosData] = await Promise.all([
-          getHabitos(),
-          getRegistrosHabitos(),
-        ])
-        setHabitos(habitosData)
-        setRegistrosHabitos(registrosData)
-      } catch (error) {
-        console.error('ERROR CARGANDO HÁBITOS:', error)
-        setAlert({
-          title: 'Error',
-          message: 'No se pudieron cargar los hábitos desde Supabase.',
-          variant: 'danger',
-          confirmText: 'Entendido',
-        })
-      }
-    }
-
-    loadHabitos()
-  }, [])
-
   // MOTO
   const [moto, setMoto] = useState<MotoInfo | null>(null)
   const [mantenimientosMoto, setMantenimientosMoto] =
@@ -308,14 +246,6 @@ export function useFinTrackStore() {
 
     metas,
     setMetas,
-
-    tareas,
-    setTareas,
-
-    habitos,
-    setHabitos,
-    registrosHabitos,
-    setRegistrosHabitos,
 
     moto,
     setMoto,

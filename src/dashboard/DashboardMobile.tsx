@@ -5,24 +5,19 @@ import {
   ArrowLeftRight,
   ArrowUpRight,
   Bike,
-  Check,
   ChevronRight,
   Eye,
   EyeOff,
-  Flame,
 } from 'lucide-react'
-import { Store, Tarea, daysAgo, money, uid } from '../lib'
+import { Store, daysAgo, money, uid } from '../lib'
 import { useDashboardData } from '../features/finance/hooks/useDashboardData'
-import { marcarHabito, desmarcarHabito } from '../features/productivity/services/habitos'
-import { updateTarea } from '../features/productivity/services/tareas'
 import './dashboard-mobile.css'
 
 const COLORS = ['#70d6a5', '#3fa37a', '#9fe8c4', '#2f7d5c', '#56615b', '#a8b3ad', '#1f5a42', '#c9f2de']
-const PRIORIDAD_COLOR = { alta: '#ff7b7b', media: '#ffd27b', baja: '#70d6a5' }
 const W = 400
 const H = 92
 
-type Page = 'habitos' | 'tareas' | 'moto' | 'movs'
+type Page = 'moto' | 'movs'
 
 function useCountUp(target: number, ms = 1300) {
   const [value, setValue] = useState(0)
@@ -65,8 +60,6 @@ export function DashboardMobile({
   const [railIdx, setRailIdx] = useState(0)
   const [hl, setHl] = useState<number | null>(null)
   const [ready, setReady] = useState(false)
-  const [hechas, setHechas] = useState<Set<string>>(new Set())
-
   const bigRef = useRef<HTMLDivElement>(null)
   const sparkRef = useRef<HTMLDivElement>(null)
 
@@ -115,55 +108,6 @@ export function DashboardMobile({
         )}, ${mask(puntoScrub.valor)}`
       })()
     : ''
-
-  // ── Hábitos ──
-  const cambiarHabito = async (habitoId: string) => {
-    try {
-      if (d.completadosHoy.has(habitoId)) {
-        await desmarcarHabito(habitoId, d.fechaHoy)
-        s.setRegistrosHabitos(
-          s.registrosHabitos.filter(r => !(r.habito_id === habitoId && r.fecha === d.fechaHoy))
-        )
-      } else {
-        const registro = await marcarHabito(habitoId, d.fechaHoy)
-        s.setRegistrosHabitos([
-          ...s.registrosHabitos.filter(r => !(r.habito_id === habitoId && r.fecha === d.fechaHoy)),
-          registro,
-        ])
-      }
-      navigator.vibrate?.(8)
-    } catch (error) {
-      console.error('ERROR ACTUALIZANDO HÁBITO:', error)
-      s.showAlert({
-        title: 'Error',
-        message: error instanceof Error ? error.message : 'No se pudo actualizar el hábito.',
-        variant: 'danger',
-        confirmText: 'Entendido',
-      })
-    }
-  }
-
-  // ── Tareas ──
-  const cambiarTarea = async (tarea: Tarea) => {
-    try {
-      const actualizada = await updateTarea({ ...tarea, completada: !tarea.completada })
-      setHechas(prev => new Set(prev).add(tarea.id))
-      s.setTareas(s.tareas.map(t => (t.id === actualizada.id ? actualizada : t)))
-      navigator.vibrate?.(8)
-    } catch (error) {
-      console.error('ERROR ACTUALIZANDO TAREA:', error)
-      s.showAlert({
-        title: 'Error',
-        message: error instanceof Error ? error.message : 'No se pudo actualizar la tarea.',
-        variant: 'danger',
-        confirmText: 'Entendido',
-      })
-    }
-  }
-  const listaTareas = s.tareas
-    .filter(t => !t.completada || hechas.has(t.id))
-    .sort(d.compararTareas)
-    .slice(0, 4)
 
   // ── Movimientos y categorías ──
   const totalGastos = d.categorias.reduce((a, c) => a + c.value, 0)
@@ -298,81 +242,6 @@ export function DashboardMobile({
           ) : (
             <div className="mb-empty">Todavía no tienes carteras.</div>
           )}
-        </section>
-
-        <section className="mb-section">
-          <div className="mb-sec">
-            <h2>Hoy</h2>
-            <button onClick={() => onNavigate?.('habitos')}>Ver hábitos</button>
-          </div>
-          <div className="mb-today">
-            <div className="mb-trow">
-              <div className="mb-ring">
-                <svg viewBox="0 0 64 64">
-                  <circle className="mb-bgc" cx="32" cy="32" r="27" />
-                  <circle
-                    className="mb-fg"
-                    cx="32"
-                    cy="32"
-                    r="27"
-                    strokeDasharray={anillo}
-                    strokeDashoffset={anillo * (1 - d.progresoHabitos / 100)}
-                  />
-                </svg>
-                <div>{d.completadosProgramados}/{d.habitosDeHoy.length}</div>
-              </div>
-              <div>
-                <h3>Hábitos de hoy</h3>
-                <p>
-                  <Flame size={13} />
-                  Racha más alta: {d.rachaActual} {d.rachaActual === 1 ? 'día' : 'días'}
-                </p>
-              </div>
-            </div>
-
-            {d.habitosDeHoy.length ? (
-              <div className="mb-chips">
-                {d.habitosDeHoy.map(h => {
-                  const hecho = d.completadosHoy.has(h.id)
-                  return (
-                    <button
-                      key={h.id}
-                      className={`mb-chip ${hecho ? 'mb-done' : ''}`}
-                      onClick={() => cambiarHabito(h.id)}
-                      aria-pressed={hecho}
-                    >
-                      <span className="mb-k"><Check size={13} strokeWidth={3.5} /></span>
-                      <span>{h.nombre}</span>
-                    </button>
-                  )
-                })}
-              </div>
-            ) : (
-              <div className="mb-empty">No hay hábitos programados para hoy.</div>
-            )}
-
-            <div className="mb-tkh">
-              <span>
-                {d.pendientes.length
-                  ? `${d.pendientes.length} ${d.pendientes.length === 1 ? 'tarea pendiente' : 'tareas pendientes'}`
-                  : 'No tienes tareas pendientes'}
-              </span>
-              <button onClick={() => onNavigate?.('tareas')}>Ver tareas</button>
-            </div>
-            {listaTareas.map(t => (
-              <button
-                key={t.id}
-                className={`mb-tk ${t.completada ? 'mb-done' : ''}`}
-                onClick={() => cambiarTarea(t)}
-                aria-pressed={t.completada}
-              >
-                <span className="mb-k"><Check size={12} strokeWidth={3.5} /></span>
-                <span className="mb-t">{t.titulo}</span>
-                {t.fecha && <span className="mb-tf">{d.formatFecha(t.fecha)}</span>}
-                <i className="mb-pr" style={{ background: PRIORIDAD_COLOR[t.prioridad] }} />
-              </button>
-            ))}
-          </div>
         </section>
 
         <section className="mb-section">

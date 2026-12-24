@@ -1,6 +1,4 @@
-import { Mov, Store, Tarea, daysAgo, signed, sum } from '../../../lib'
-
-const TODOS_LOS_DIAS = [1, 2, 3, 4, 5, 6, 7]
+import { Mov, Store, daysAgo, signed, sum } from '../../../lib'
 
 const clave = (d: Date) =>
   [
@@ -42,59 +40,12 @@ export function useDashboardData(s: Store) {
     .filter(c => c.incluirEnTotal)
     .reduce((a, c) => a + s.saldo(c.id), 0)
 
-  const prioridad = { alta: 0, media: 1, baja: 2 }
-  const compararTareas = (a: Tarea, b: Tarea) => {
-    const porPrioridad = prioridad[a.prioridad] - prioridad[b.prioridad]
-    if (porPrioridad) return porPrioridad
-    if (a.fecha && b.fecha) return a.fecha.localeCompare(b.fecha)
-    if (a.fecha) return -1
-    if (b.fecha) return 1
-    return b.created_at.localeCompare(a.created_at)
-  }
-  const pendientes = s.tareas.filter(t => !t.completada).sort(compararTareas)
-
   const fechaActual = new Intl.DateTimeFormat('es-CO', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
   }).format(now)
   const fechaHoy = clave(now)
-  const diaHoy = ((now.getDay() + 6) % 7) + 1
-
-  const habitosActivos = s.habitos.filter(h => h.activo)
-  const habitosDeHoy = habitosActivos.filter(h =>
-    (h.diasSemana ?? TODOS_LOS_DIAS).includes(diaHoy)
-  )
-  const completadosHoy = new Set(
-    s.registrosHabitos.filter(r => r.fecha === fechaHoy).map(r => r.habito_id)
-  )
-  const completadosProgramados = habitosDeHoy.filter(h => completadosHoy.has(h.id)).length
-  const progresoHabitos = habitosDeHoy.length
-    ? Math.round((completadosProgramados / habitosDeHoy.length) * 100)
-    : 0
-
-  const rachaDe = (habitoId: string) => {
-    const habito = habitosActivos.find(h => h.id === habitoId)
-    if (!habito) return 0
-    const dias = habito.diasSemana ?? TODOS_LOS_DIAS
-    const registros = new Set(
-      s.registrosHabitos.filter(r => r.habito_id === habitoId).map(r => r.fecha)
-    )
-    const cursor = new Date(now)
-    if (dias.includes(diaHoy) && !registros.has(fechaHoy)) cursor.setDate(cursor.getDate() - 1)
-    let racha = 0
-    while (true) {
-      const dia = ((cursor.getDay() + 6) % 7) + 1
-      if (dias.includes(dia)) {
-        if (!registros.has(clave(cursor))) break
-        racha += 1
-      }
-      cursor.setDate(cursor.getDate() - 1)
-    }
-    return racha
-  }
-  const rachaActual = habitosActivos.reduce((max, h) => Math.max(max, rachaDe(h.id)), 0)
-
   const formatFecha = (fecha?: string) => {
     if (!fecha) return 'Sin registrar'
     const [year, month, day] = fecha.slice(0, 10).split('-').map(Number)
@@ -144,13 +95,6 @@ export function useDashboardData(s: Store) {
     ingresosMes,
     gastosMes,
     balanceMes,
-    pendientes,
-    compararTareas,
-    habitosDeHoy,
-    completadosHoy,
-    completadosProgramados,
-    progresoHabitos,
-    rachaActual,
     recientes,
     categorias,
     serie,

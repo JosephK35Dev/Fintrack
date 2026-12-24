@@ -27,34 +27,6 @@ export interface Meta {
   carteras: string[]
 }
 
-export interface Tarea {
-  id: string
-  titulo: string
-  descripcion?: string
-  fecha?: string
-  completada: boolean
-  prioridad: 'baja' | 'media' | 'alta'
-  created_at: string
-}
-
-export interface Habito {
-  id: string
-  nombre: string
-  descripcion?: string
-  diasSemana: number[]
-  activo: boolean
-  created_at: string
-}
-
-export const DIAS_SEMANA_TODOS = [1, 2, 3, 4, 5, 6, 7] as const
-
-export interface HabitoRegistro {
-  id: string
-  habito_id: string
-  fecha: string
-  created_at: string
-}
-
 export interface MotoInfo {
   id: number
   nombre: string
@@ -128,14 +100,6 @@ export interface Store {
   openTransfer: () => void
 
   showAlert: (options: AlertOptions) => void
-
-  tareas: Tarea[]
-  setTareas: (t: Tarea[]) => void
-
-  habitos: Habito[]
-  setHabitos: (h: Habito[]) => void
-  registrosHabitos: HabitoRegistro[]
-  setRegistrosHabitos: (r: HabitoRegistro[]) => void
 
   moto: MotoInfo | null
   setMoto: (m: MotoInfo | null) => void

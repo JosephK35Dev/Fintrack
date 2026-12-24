@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Check, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { Store } from '../../../lib'
 import { btn, Card, IconBtn, inp, Title } from '../../../shared/ui'
-import { createCategoria, updateCategoria, deleteCategoria } from '../../finance/services/categorias'
+import { createCategoria, updateCategoria, deleteCategoria } from '../services/categorias'
 export function Config({ s }: { s: Store }) {
   const [n, setN] = useState('')
   const [editing, setEditing] = useState<string | null>(null)
@@ -125,16 +125,6 @@ export function Config({ s }: { s: Store }) {
         confirmText: 'Entendido',
       })
     }
-  }
-
-  const reset = () => {
-    s.showAlert({
-      title: 'Función no disponible',
-      message:
-        'El restablecimiento de datos todavía debe adaptarse a Supabase. Tus datos actuales no serán modificados.',
-      variant: 'warning',
-      confirmText: 'Entendido',
-    })
   }
 
   return (
@@ -285,21 +275,6 @@ export function Config({ s }: { s: Store }) {
           calculan a partir de su saldo inicial y sus
           movimientos.
         </p>
-
-        <button
-          className="
-            mt-4 rounded-xl
-            border border-neg/30
-            px-4 py-2
-            text-sm text-neg
-            transition-all duration-200
-            hover:border-neg/50
-            hover:bg-neg/[0.06]
-          "
-          onClick={reset}
-        >
-          Restablecer datos de ejemplo
-        </button>
       </Card>
     </div>
   )

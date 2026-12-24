@@ -1,4 +1,4 @@
-﻿@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap");
 @import "tailwindcss";
 
 
@@ -163,8 +163,6 @@ select option:checked { background: #1a2521; color: #70d6a5; }
 .app-view--metas { --view-accent: #d1a5ff; }
 .app-view--analisis { --view-accent: #70d6a5; }
 .app-view--config { --view-accent: #aab8bf; }
-.app-view--tareas { --view-accent: #ffd27b; }
-.app-view--habitos { --view-accent: #70d6a5; }
 .app-view--motopage { --view-accent: #ff9b72; }
 .app-view input:not([type="checkbox"]),
 .app-view select,
