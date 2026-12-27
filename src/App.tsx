@@ -41,13 +41,9 @@ export default function App() {
     void supabase.auth.getSession().then(({ data }) => {
       if (!alive) return
       const metadata = data.session?.user.user_metadata ?? {}
-      const joinedName = [metadata.given_name, metadata.family_name]
-        .filter((value): value is string => typeof value === 'string' && Boolean(value.trim()))
-        .join(' ')
-      const googleName = [metadata.name, metadata.full_name, joinedName]
-        .filter((value): value is string => typeof value === 'string' && Boolean(value.trim()))
-        .sort((a, b) => b.trim().split(/\s+/).length - a.trim().split(/\s+/).length)[0]
-      setDisplayName(typeof googleName === 'string' ? googleName.trim() : '')
+      const name = [metadata.given_name, metadata.name, metadata.full_name]
+        .find(value => typeof value === 'string' && value.trim())
+      setDisplayName(typeof name === 'string' ? name.trim().split(/\s+/)[0] : '')
     })
     return () => { alive = false }
   }, [])

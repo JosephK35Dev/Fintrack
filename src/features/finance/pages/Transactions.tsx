@@ -106,6 +106,7 @@ export function MovModal({
             min={0}
             placeholder="0"
             aria-label="Monto"
+            style={{ width: `${Math.max(2, String(f.monto || '').length)}ch` }}
             value={f.monto || ''}
             onChange={e => up({ monto: Number(e.target.value) })}
           />
@@ -119,7 +120,7 @@ export function MovModal({
           />
         </Field>
 
-        <div className="ui-form-2col">
+        <div className="ui-form-2col ui-movement-date-wallet">
           <Field label="Fecha">
             <input
               className={inp}

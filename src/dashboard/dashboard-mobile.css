@@ -202,7 +202,7 @@ body:has(.mb-dashboard) .auth-topbar>button{display:none}
 .mb-dashboard .mb-sec{margin-bottom:10px}
 .mb-dashboard .mb-sec h2{font-size:16px}
 .mb-dashboard .mb-sec span,.mb-dashboard .mb-sec button{font-size:11px}
-.mb-dashboard .mb-rail{margin:0 -37px;padding:0 11px 4px;gap:12px}
+.mb-dashboard .mb-rail{margin:0 -12px 0 -3%;padding:0 11px 4px;gap:12px}
 .mb-dashboard .mb-w{flex:0 0 42%;min-height:140px;border-radius:18px;padding:16px;background:#111619}
 .mb-dashboard .mb-w:first-child{background:#111619}
 .mb-dashboard .mb-w b{font-size:20px}
