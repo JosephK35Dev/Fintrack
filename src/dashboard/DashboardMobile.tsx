@@ -55,9 +55,11 @@ function useCountUp(target: number, ms = 1300) {
 
 export function DashboardMobile({
   s,
+  displayName,
   onNavigate,
 }: {
   s: Store
+  displayName?: string
   onNavigate?: (page: Page) => void
 }) {
   const d = useDashboardData(s)
@@ -189,7 +191,7 @@ export function DashboardMobile({
         <header className="mb-top">
           <div>
             <p>{d.fechaActual.charAt(0).toLocaleUpperCase('es-CO')}{d.fechaActual.slice(1)}</p>
-            <h1>{d.saludo}, Joseph</h1>
+            <h1>{d.saludo}{displayName ? `, ${displayName}` : ''}</h1>
           </div>
           <div className="mb-top-actions">
             <button className="mb-round" onClick={() => setHide(v => !v)} aria-label={hide ? 'Mostrar montos' : 'Ocultar montos'} aria-pressed={hide}>

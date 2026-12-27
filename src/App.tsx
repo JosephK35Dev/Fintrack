@@ -34,6 +34,20 @@ function nextCardDeadline(today: Date, paymentDay: number) {
 }
 export default function App() {
 
+  const [displayName, setDisplayName] = useState('')
+
+  useEffect(() => {
+    let alive = true
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!alive) return
+      const metadata = data.session?.user.user_metadata ?? {}
+      const googleName = [metadata.full_name, metadata.name, metadata.given_name]
+        .find(value => typeof value === 'string' && value.trim())
+      setDisplayName(typeof googleName === 'string' ? googleName.trim() : '')
+    })
+    return () => { alive = false }
+  }, [])
+
   const [showMore, setShowMore] =
     useState(false)
 
@@ -322,7 +336,7 @@ export default function App() {
           ? 'max-w-none !p-0'
         : `${page === 'presupuesto' ? 'max-w-[1280px]' : 'max-w-[1120px]'} p-4 pb-28 md:px-5 md:pb-16 md:pt-2`
      }`}>
-        {page === 'dash' && (isMobile ? <DashboardMobile s={s} onNavigate={setPage} /> : <Dashboard s={s} onNavigate={setPage} />)}
+        {page === 'dash' && (isMobile ? <DashboardMobile s={s} displayName={displayName} onNavigate={setPage} /> : <Dashboard s={s} displayName={displayName} onNavigate={setPage} />)}
         {page === 'movs' && <Movimientos s={s} />}
         {page === 'carts' && <Carteras s={s} />}
         {page === 'metas' && <Metas s={s} />}

@@ -209,7 +209,7 @@ function MovRow({
 export const sorted = (ms: Mov[]) =>
   [...ms].sort((a, b) => b.fecha.localeCompare(a.fecha))
 
-export function Dashboard({ s, onNavigate }: { s: Store; onNavigate?: (page: 'moto' | 'movs') => void }) {
+export function Dashboard({ s, displayName, onNavigate }: { s: Store; displayName?: string; onNavigate?: (page: 'moto' | 'movs') => void }) {
   const [hide, setHide] = useState(false)
   const [hovered, setHovered] = useState<number | null>(null)
   const [categoryHover, setCategoryHover] = useState<string | null>(null)
@@ -228,7 +228,7 @@ export function Dashboard({ s, onNavigate }: { s: Store; onNavigate?: (page: 'mo
   const segmentos = categorias.map((c, i) => { const len = sumaCategorias ? c.value / sumaCategorias * circ : 0; const seg = { ...c, color: colores[i % colores.length], len, off }; off += len; return seg })
 
   return <div className="dk-dashboard"><div className="dk-wrap">
-    <header className="dk-head dk-in" style={{ '--i': 1 } as React.CSSProperties}><div><p>{fechaActual}</p><h1>{saludo}, Joseph</h1></div><button className="dk-cta" onClick={() => s.openMov()}><Plus size={16} />Nuevo movimiento</button></header>
+    <header className="dk-head dk-in" style={{ '--i': 1 } as React.CSSProperties}><div><p>{fechaActual}</p><h1>{saludo}{displayName ? `, ${displayName}` : ''}</h1></div><button className="dk-cta" onClick={() => s.openMov()}><Plus size={16} />Nuevo movimiento</button></header>
     <section className="dk-grid dk-hero">
       <div className="dk-card dk-balance dk-in" style={{ '--i': 2 } as React.CSSProperties}>
         <div className="dk-top"><div><h2>Balance total</h2><p className="dk-sub">Carteras incluidas en tu balance</p></div><button className="dk-eye" aria-label={hide ? 'Mostrar montos' : 'Ocultar montos'} aria-pressed={hide} onClick={() => setHide(v => !v)}>{hide ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>
