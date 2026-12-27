@@ -4,6 +4,7 @@ import { Bell, CheckCheck, LoaderCircle, LogOut } from 'lucide-react'
 import { supabase } from '../../supabase'
 import { getNotificaciones, markAllNotificationsRead, markNotificationRead, type Notificacion } from '../finance/services/notificaciones'
 import { LoginScreen } from './LoginScreen'
+import { PrivacyPage, PublicHomePage, TermsPage } from './PublicPages'
 
 type AuthGateProps = {
   children: React.ReactNode
@@ -16,6 +17,13 @@ export default function AuthGate({ children }: AuthGateProps) {
   const [error, setError] = useState<string | null>(null)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [notifications, setNotifications] = useState<Notificacion[]>([])
+  const [publicRoute, setPublicRoute] = useState(() => window.location.hash.slice(1))
+
+  useEffect(() => {
+    const updateRoute = () => setPublicRoute(window.location.hash.slice(1))
+    window.addEventListener('hashchange', updateRoute)
+    return () => window.removeEventListener('hashchange', updateRoute)
+  }, [])
 
   useEffect(() => {
     let isMounted = true
@@ -118,6 +126,10 @@ export default function AuthGate({ children }: AuthGateProps) {
     if (signOutError) setError('No se pudo cerrar la sesión. Inténtalo de nuevo.')
   }
 
+  if (publicRoute === 'inicio') return <PublicHomePage />
+  if (publicRoute === 'privacidad') return <PrivacyPage />
+  if (publicRoute === 'terminos') return <TermsPage />
+
   if (isLoading) {
     return (
       <main className="grid min-h-screen place-items-center px-5 text-mute">
@@ -130,6 +142,7 @@ export default function AuthGate({ children }: AuthGateProps) {
   }
 
   if (!session) {
+    if (publicRoute !== 'acceso') return <PublicHomePage />
     return <LoginScreen error={error} isSigningIn={isSigningIn} onSignIn={() => void signInWithGoogle()} />
   }
 

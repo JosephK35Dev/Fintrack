@@ -94,7 +94,7 @@ export function LoginScreen({ error, isSigningIn, onSignIn }: LoginScreenProps) 
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
               <span>Acceso seguro mediante OAuth 2.0. Solo usamos tu nombre y correo.</span>
             </p>
-            <footer className="legal-footer">Al continuar, aceptas nuestros Términos y Política de privacidad.</footer>
+            <footer className="legal-footer">Al continuar, aceptas las <a href="#terminos">Condiciones del servicio</a> y la <a href="#privacidad">Política de privacidad</a>.</footer>
           </section>
         </div>
         <div className="home-indicator" aria-hidden="true" />
