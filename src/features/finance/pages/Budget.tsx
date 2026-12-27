@@ -76,22 +76,28 @@ const emptyBudget = (mes: string, s: Store): PresupuestoMensual => {
   }
 }
 
-function saldoAlInicio(mes: string, s: Store, carteraAhorroId: string | null) {
-  const inicio = `${mes}-01`
+function saldoDisponibleHasta(fin: string, s: Store, carteraAhorroId: string | null) {
   return s.carts
     .filter(c => c.incluirEnTotal && c.id !== carteraAhorroId)
     .reduce((total, cartera) => {
-      const movimientosPrevios = s.movs
-        .filter(m => m.cartera === cartera.id && m.fecha.slice(0, 10) < inicio)
+      const movimientos = s.movs
+        .filter(m => m.cartera === cartera.id && m.fecha.slice(0, 10) < fin)
         .reduce((saldo, movimiento) => saldo + signed(movimiento), 0)
-      const transferenciasPrevias = s.transfers
-        .filter(t => t.fecha.slice(0, 10) < inicio)
+      const transferencias = s.transfers
+        .filter(t => t.fecha.slice(0, 10) < fin)
         .reduce((saldo, transferencia) => {
           if (transferencia.desde === cartera.id) return saldo - transferencia.monto
           if (transferencia.hacia === cartera.id) return saldo + transferencia.monto
           return saldo
         }, 0)
-      return total + cartera.saldoInicial + movimientosPrevios + transferenciasPrevias
+      const prestamosEntregados = s.prestamos
+        .filter(prestamo => prestamo.carteraId === cartera.id && prestamo.fecha.slice(0, 10) < fin)
+        .reduce((saldo, prestamo) => saldo + prestamo.monto, 0)
+      const abonosRecibidos = s.prestamos
+        .flatMap(prestamo => prestamo.abonos)
+        .filter(abono => abono.carteraId === cartera.id && abono.fecha.slice(0, 10) < fin)
+        .reduce((saldo, abono) => saldo + abono.monto, 0)
+      return total + cartera.saldoInicial + movimientos + transferencias - prestamosEntregados + abonosRecibidos
     }, 0)
 }
 
@@ -163,7 +169,7 @@ export function Budget({ s }: { s: Store }) {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [dirty, setDirty] = useState(false)
-  const [soloActivas, setSoloActivas] = useState(false)
+  const [soloActivas, setSoloActivas] = useState(true)
   const [savedMessage, setSavedMessage] = useState('')
   const [scheduledCommitments, setScheduledCommitments] = useState<number | null>(null)
 
@@ -212,7 +218,7 @@ export function Budget({ s }: { s: Store }) {
   const monthMovs = useMemo(() => s.movs.filter(m => m.fecha.slice(0, 7) === mes), [mes, s.movs])
   const limits = budget?.limitesCategoria ?? { [OTHER_CATEGORY]: 0 }
   const selected = Object.keys(limits).filter(name => name !== OTHER_CATEGORY)
-  const monthStartBalance = budget ? saldoAlInicio(mes, s, budget.carteraAhorroId) : 0
+  const monthStartBalance = budget ? saldoDisponibleHasta(`${mes}-01`, s, budget.carteraAhorroId) : 0
   const income = sum(monthMovs, 'ingreso')
   const expenses = sum(monthMovs, 'gasto')
   const salaryActual = sum(monthMovs.filter(m => normalizedCategory(m.cat) === normalizedCategory(SALARY_CATEGORY)), 'ingreso')
@@ -223,7 +229,7 @@ export function Budget({ s }: { s: Store }) {
         .filter(t => t.fecha.slice(0, 7) === mes)
         .reduce((total, t) => total + (t.hacia === budget.carteraAhorroId ? t.monto : 0) - (t.desde === budget.carteraAhorroId ? t.monto : 0), 0)
     : 0
-  const available = monthStartBalance + income - expenses - savingTransfers
+  const available = budget ? saldoDisponibleHasta(`${shiftMonth(mes, 1)}-01`, s, budget.carteraAhorroId) : 0
   const savingPercent = budget?.ahorroObjetivo ? Math.round(savingTransfers / budget.ahorroObjetivo * 100) : 0
   const current = new Date()
   const monthlySavingsGoal = budget?.ahorroObjetivo ?? 0
