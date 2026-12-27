@@ -1,6 +1,7 @@
 import './styles/dashboard-desktop.css'
 import './styles/dashboard-mobile.css'
 import './styles/screens.css'
+import './styles/finance-reference.css'
 
 export { DashboardMobile } from './dashboard/DashboardMobile'
 export { AlertModal } from './shared/ui'

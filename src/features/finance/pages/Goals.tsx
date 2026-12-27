@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Check, Pencil, Plus, Target, Trash2 } from 'lucide-react'
 import type { Cartera, Meta, Store } from '../../../lib'
 import { money, uid } from '../../../lib'
 import { createMeta, deleteMeta, updateMeta } from '../services/metas'
 import { btn, Card, Empty, Field, inp, Modal, Title } from '../../../shared/ui'
+import { getPresupuestoMensual, type PresupuestoMensual } from '../services/presupuestos'
+import { MobileFinanceHeader } from './MobileFinanceHeader'
 export const PERIODS = [
   ['mes', 'Este mes'],
   ['30', 'Últimos 30 días'],
@@ -14,6 +16,20 @@ export const PERIODS = [
 
 export function Metas({ s }: { s: Store }) {
   const [edit, setEdit] = useState<Meta | null>(null)
+  const [hideAmounts, setHideAmounts] = useState(false)
+  const [soloPendientes, setSoloPendientes] = useState(false)
+  const [presupuesto, setPresupuesto] = useState<PresupuestoMensual | null>(null)
+  const mask = (value: number) => hideAmounts ? '$ ••••••' : money(value)
+
+  useEffect(() => {
+    const now = new Date()
+    const mes = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+    let active = true
+    void getPresupuestoMensual(mes).then(value => {
+      if (active) setPresupuesto(value)
+    }).catch(error => console.error('No se pudo cargar la meta mensual de ahorro:', error))
+    return () => { active = false }
+  }, [])
 
   const isNew =
     edit &&
@@ -103,6 +119,14 @@ export function Metas({ s }: { s: Store }) {
       .filter(Boolean)
   }
 
+  const savedTotal = s.metas.reduce((total, meta) => total + getSaved(meta), 0)
+  const ahorroMes = presupuesto?.carteraAhorroId
+    ? s.transfers.filter(transfer => transfer.fecha.slice(0, 7) === presupuesto.mes.slice(0, 7))
+      .reduce((total, transfer) => total + (transfer.hacia === presupuesto.carteraAhorroId ? transfer.monto : 0) - (transfer.desde === presupuesto.carteraAhorroId ? transfer.monto : 0), 0)
+    : 0
+  const ahorroPct = presupuesto?.ahorroObjetivo ? Math.min(100, Math.max(0, ahorroMes / presupuesto.ahorroObjetivo * 100)) : 0
+  const metasVisibles = s.metas.filter(meta => !soloPendientes || getSaved(meta) < meta.objetivo)
+
   const toggleCartera = (carteraId: string) => {
     if (!edit) return
 
@@ -119,8 +143,9 @@ export function Metas({ s }: { s: Store }) {
   const RING = 2 * Math.PI * 34
 
   return (
-    <div className="ui-screen app-view app-view--metas">
-      <header className="ui-head">
+    <div className="ui-screen app-view app-view--metas finance-ref-view finance-ref-goals">
+      <MobileFinanceHeader page="metas" title="Metas" hidden={hideAmounts} onToggleHidden={() => setHideAmounts(value => !value)} onAction={() => setSoloPendientes(value => !value)} />
+      <header className="ui-head finance-desktop-heading">
         <div>
           <h1 className="ui-title">Metas</h1>
           <p className="ui-sub">Lo que estás construyendo, paso a paso</p>
@@ -141,21 +166,35 @@ export function Metas({ s }: { s: Store }) {
         </button>
       </header>
 
-      {!s.metas.length ? (
+      <section className="ui-card finance-goal-summary">
+        <div className="finance-goal-summary-copy">
+          <small>Total ahorrado en metas</small>
+          <b>{mask(savedTotal)}</b>
+          <div><small>Meta mensual de ahorro</small><strong>{presupuesto ? `${mask(ahorroMes)} / ${mask(presupuesto.ahorroObjetivo)} · ${Math.round(ahorroPct)}%` : 'Configúrala en Presupuesto'}</strong></div>
+        </div>
+        <div className="finance-goal-summary-ring" style={{ '--goal-progress': `${ahorroPct}%` } as React.CSSProperties}><span>{Math.round(ahorroPct)}%</span></div>
+      </section>
+
+      <div className="finance-mobile-goal-heading">
+        <h2>Tus metas activas</h2>
+        <button type="button" onClick={() => setEdit({ id: uid(), nombre: '', objetivo: 0, aporteManual: 0, carteras: [] })}><Plus size={14} /> Nueva meta</button>
+      </div>
+
+      {!metasVisibles.length ? (
         <div className="ui-card">
           <div className="ui-empty">
             <span className="ui-ic ui-g" style={{ width: 56, height: 56, borderRadius: 18 }}>
               <Target size={24} />
             </span>
             <b style={{ color: 'var(--ui-ink)', fontFamily: 'var(--ui-display)', fontSize: 17 }}>
-              Aún no tienes metas
+              {s.metas.length ? 'Todas tus metas están completas' : 'Aún no tienes metas'}
             </b>
             Crea una meta para empezar a seguir tus ahorros y acercarte a tus objetivos.
           </div>
         </div>
       ) : (
         <div className="ui-grid">
-          {s.metas.map(meta => {
+          {metasVisibles.map(meta => {
             const saved = getSaved(meta)
             const percent =
               meta.objetivo > 0
@@ -175,6 +214,7 @@ export function Metas({ s }: { s: Store }) {
                 style={reached ? { background: 'linear-gradient(150deg,#12231a,var(--ui-surface) 70%)' } : undefined}
               >
                 <div className="ui-mt">
+                  <div className="finance-goal-mobile-icon"><Target size={18} /></div>
                   <div
                     className="ui-ring"
                     style={{ '--c': RING, '--o': RING * (1 - percent / 100) } as React.CSSProperties}
@@ -208,21 +248,26 @@ export function Metas({ s }: { s: Store }) {
                         </button>
                       </div>
                     </div>
-                    <p className="ui-big">{money(saved)}</p>
+                    <p className="ui-big">{mask(saved)}</p>
                     <small style={{ color: 'var(--ui-mute)', fontSize: 12 }}>
-                      de {money(meta.objetivo)}
+                      de {mask(meta.objetivo)}
                     </small>
                   </div>
+                </div>
+
+                <div className="finance-goal-progress">
+                  <div><span>{mask(saved)} de {mask(meta.objetivo)}</span><b>{Math.round(percent)}%</b></div>
+                  <div><i style={{ width: `${percent}%` }} /></div>
                 </div>
 
                 <div className="ui-two">
                   <div>
                     <small>Aportes manuales</small>
-                    <b>{money(meta.aporteManual)}</b>
+                    <b>{mask(meta.aporteManual)}</b>
                   </div>
                   <div>
                     <small>Desde carteras</small>
-                    <b>{money(desdeCarteras)}</b>
+                    <b>{mask(desdeCarteras)}</b>
                   </div>
                 </div>
 
@@ -240,7 +285,7 @@ export function Metas({ s }: { s: Store }) {
                   </span>
                 ) : (
                   <p className="ui-left">
-                    Faltan <b>{money(Math.max(0, meta.objetivo - saved))}</b>
+                    Faltan <b>{mask(Math.max(0, meta.objetivo - saved))}</b>
                   </p>
                 )}
               </div>

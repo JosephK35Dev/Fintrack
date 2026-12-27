@@ -57,6 +57,12 @@ export default function AuthGate({ children }: AuthGateProps) {
     return () => { alive = false; window.clearInterval(interval) }
   }, [session?.user.id])
 
+  useEffect(() => {
+    const openNotifications = () => setNotificationsOpen(true)
+    window.addEventListener('fintrack:open-notifications', openNotifications)
+    return () => window.removeEventListener('fintrack:open-notifications', openNotifications)
+  }, [])
+
   const unreadCount = notifications.filter(item => !item.leidaEn).length
   const markRead = async (item: Notificacion) => {
     if (item.leidaEn) return
@@ -155,9 +161,9 @@ export default function AuthGate({ children }: AuthGateProps) {
 
   return (
     <>
-      <div className="mx-auto flex max-w-[1120px] items-center justify-end gap-3 px-4 pt-2 md:px-5 md:pt-3">
+      <div className="auth-topbar mx-auto flex max-w-[1120px] items-center justify-end gap-3 px-4 pt-2 md:px-5 md:pt-3">
         <div className="relative">
-          <button type="button" onClick={() => setNotificationsOpen(open => !open)} aria-label={unreadCount ? `Notificaciones, ${unreadCount} sin leer` : 'Notificaciones'} aria-expanded={notificationsOpen} className="relative grid h-9 w-9 place-items-center rounded-full border border-white/[0.08] text-mute transition hover:border-white/[0.16] hover:text-ink">
+          <button type="button" onClick={() => setNotificationsOpen(open => !open)} aria-label={unreadCount ? `Notificaciones, ${unreadCount} sin leer` : 'Notificaciones'} aria-expanded={notificationsOpen} className="auth-notification-trigger relative grid h-9 w-9 place-items-center rounded-full border border-white/[0.08] text-mute transition hover:border-white/[0.16] hover:text-ink">
             <Bell size={16} />
             {unreadCount > 0 && <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full border-2 border-bg bg-[#f26b6b]" />}
           </button>

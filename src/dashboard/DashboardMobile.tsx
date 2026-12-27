@@ -5,19 +5,25 @@ import {
   ArrowLeftRight,
   ArrowUpRight,
   Bike,
+  Bell,
   ChevronRight,
   Eye,
   EyeOff,
 } from 'lucide-react'
 import { Store, daysAgo, money, totalMovimiento, uid } from '../lib'
 import { useDashboardData } from '../features/finance/hooks/useDashboardData'
+import { getPresupuestoMensual, type PresupuestoMensual } from '../features/finance/services/presupuestos'
 import './dashboard-mobile.css'
 
 const COLORS = ['#70d6a5', '#3fa37a', '#9fe8c4', '#2f7d5c', '#56615b', '#a8b3ad', '#1f5a42', '#c9f2de']
-const W = 400
-const H = 92
+const W = 320
+const H = 100
 
 type Page = 'moto' | 'movs'
+const currentMonth = () => {
+  const now = new Date()
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+}
 
 function useCountUp(target: number, ms = 1300) {
   const [value, setValue] = useState(0)
@@ -60,6 +66,7 @@ export function DashboardMobile({
   const [railIdx, setRailIdx] = useState(0)
   const [hl, setHl] = useState<number | null>(null)
   const [ready, setReady] = useState(false)
+  const [presupuesto, setPresupuesto] = useState<PresupuestoMensual | null>(null)
   const bigRef = useRef<HTMLDivElement>(null)
   const sparkRef = useRef<HTMLDivElement>(null)
 
@@ -79,6 +86,15 @@ export function DashboardMobile({
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 80)
     return () => clearTimeout(t)
+  }, [])
+
+  useEffect(() => {
+    let alive = true
+    const mes = currentMonth()
+    void getPresupuestoMensual(mes).then(value => {
+      if (alive) setPresupuesto(value)
+    }).catch(error => console.error('No se pudo cargar la meta de ahorro:', error))
+    return () => { alive = false }
   }, [])
 
   // ── Gráfica de 30 días ──
@@ -111,7 +127,22 @@ export function DashboardMobile({
 
   // ── Movimientos y categorías ──
   const totalGastos = d.categorias.reduce((a, c) => a + c.value, 0)
-  const anillo = 2 * Math.PI * 27
+  const mesActual = currentMonth()
+  const ahorroMes = presupuesto?.carteraAhorroId
+    ? s.transfers.filter(t => t.fecha.slice(0, 7) === mesActual)
+      .reduce((total, t) => total + (t.hacia === presupuesto.carteraAhorroId ? t.monto : 0) - (t.desde === presupuesto.carteraAhorroId ? t.monto : 0), 0)
+    : 0
+  const ahorroProgreso = presupuesto?.ahorroObjetivo ? Math.min(100, Math.max(0, ahorroMes / presupuesto.ahorroObjetivo * 100)) : 0
+  const gastoMotoMes = s.gastosMoto.filter(g => g.fecha.slice(0, 7) === mesActual).reduce((total, g) => total + g.valor, 0)
+  const totalCarteras = s.carts.reduce((total, cartera) => total + Math.abs(s.saldo(cartera.id)), 0)
+  const walletBadge = (name: string) => {
+    const normalized = name.toLocaleLowerCase('es-CO')
+    if (normalized.includes('nequi')) return { label: 'NQ', color: '#e879f9', background: 'rgba(232,121,249,.13)' }
+    if (normalized.includes('cartera real')) return { label: 'EF', color: '#70d6a5', background: 'rgba(112,214,165,.13)' }
+    if (normalized.includes('ahorro')) return { label: 'AH', color: '#60a5fa', background: 'rgba(96,165,250,.13)' }
+    if (normalized.includes('nu')) return { label: 'NU', color: '#a78bfa', background: 'rgba(167,139,250,.13)' }
+    return { label: name.slice(0, 2).toLocaleUpperCase('es-CO'), color: '#70d6a5', background: 'rgba(112,214,165,.13)' }
+  }
 
   const abrirIngreso = () =>
     s.openMov({
@@ -138,29 +169,37 @@ export function DashboardMobile({
 
         <header className="mb-top">
           <div>
-            <p>{d.fechaActual}</p>
+            <p>{d.fechaActual.charAt(0).toLocaleUpperCase('es-CO')}{d.fechaActual.slice(1)}</p>
             <h1>{d.saludo}, Joseph</h1>
           </div>
-          <button
-            className="mb-round"
-            onClick={() => setHide(v => !v)}
-            aria-label={hide ? 'Mostrar montos' : 'Ocultar montos'}
-            aria-pressed={hide}
-          >
-            {hide ? <EyeOff size={20} /> : <Eye size={20} />}
-          </button>
+          <div className="mb-top-actions">
+            <button className="mb-round" onClick={() => setHide(v => !v)} aria-label={hide ? 'Mostrar montos' : 'Ocultar montos'} aria-pressed={hide}>
+              {hide ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+            <button className="mb-round mb-notifications" onClick={() => window.dispatchEvent(new Event('fintrack:open-notifications'))} aria-label="Abrir notificaciones"><Bell size={17} /></button>
+            <div className="mb-avatar" aria-label="Joseph Rubio">JR</div>
+          </div>
         </header>
 
-        <div className="mb-hero">
+        <section className="mb-hero">
+          <div className="mb-hero-glow" />
           <p className="mb-lbl">Balance total</p>
           <div ref={bigRef} className={`mb-big ${hide ? 'mb-hid' : ''}`}>
             {mask(animado)}
           </div>
-          <br />
           <span className={`mb-pill ${d.balanceMes < 0 ? 'mb-neg' : ''}`}>
             Este mes <b>{d.balanceMes < 0 ? '' : '+'}{mask(d.balanceMes)}</b>
           </span>
 
+          {presupuesto && presupuesto.ahorroObjetivo > 0 && <div className="mb-goal">
+            <div><span>Disponible vs. Meta de ahorro</span><b>{Math.round(ahorroProgreso)}% meta</b></div>
+            <div className="mb-goal-track"><i style={{ width: `${ahorroProgreso}%` }} /></div>
+          </div>}
+
+          <div className="mb-chart-head">
+            <span>Evolución del saldo · últimos 30 días</span>
+            <b>{scrub === null ? 'Toca para explorar' : ''}</b>
+          </div>
           <div
             ref={sparkRef}
             className={`mb-spark ${scrub !== null ? 'mb-touch' : ''}`}
@@ -192,7 +231,7 @@ export function DashboardMobile({
               {etiquetaScrub}
             </div>
           </div>
-        </div>
+        </section>
 
         <div className="mb-qa">
           <button onClick={abrirIngreso}>
@@ -209,7 +248,7 @@ export function DashboardMobile({
         <section className="mb-section">
           <div className="mb-sec">
             <h2>Carteras</h2>
-            <span>{s.carts.length} {s.carts.length === 1 ? 'cartera' : 'carteras'}</span>
+            <span>{s.carts.length} {s.carts.length === 1 ? 'cuenta' : 'cuentas'}</span>
           </div>
           {s.carts.length ? (
             <>
@@ -223,10 +262,11 @@ export function DashboardMobile({
                 {s.carts.map(c => (
                   <div className="mb-w" key={c.id}>
                     <div className="mb-w-top">
-                      <span>{c.nombre}</span>
-                      <i className={`mb-d ${c.incluirEnTotal ? '' : 'mb-off'}`} />
+                      <span className="mb-wallet-badge" style={{ color: walletBadge(c.nombre).color, background: walletBadge(c.nombre).background }}>{walletBadge(c.nombre).label}</span>
+                      <span className="mb-wallet-share">{hide || totalCarteras === 0 ? '••' : `${Math.round(Math.abs(s.saldo(c.id)) / totalCarteras * 100)}%`}</span>
                     </div>
                     <div>
+                      <span className="mb-wallet-name">{c.nombre}</span>
                       <b>{mask(s.saldo(c.id))}</b>
                       <small>{c.incluirEnTotal ? 'En tu balance' : 'Fuera del balance'}</small>
                     </div>
@@ -279,7 +319,7 @@ export function DashboardMobile({
         </section>
 
         <section className="mb-section">
-          <div className="mb-sec"><h2>Gastos por categoría</h2></div>
+          <div className="mb-sec"><h2>Gastos por categoría</h2><span>{mask(totalGastos)}</span></div>
           {d.categorias.length ? (
             <div className={`mb-cats ${hl !== null ? 'mb-f' : ''}`}>
               <div className="mb-bar">
@@ -326,6 +366,7 @@ export function DashboardMobile({
                   {s.moto.kilometrajeActual.toLocaleString('es-CO')} km, aceite el{' '}
                   {d.formatFecha(s.moto.fechaUltimoCambioAceite)}
                 </p>
+                {gastoMotoMes > 0 && <span className="mb-moto-cost">Gasto del mes: {mask(gastoMotoMes)}</span>}
               </div>
               <ChevronRight size={18} color="#8a948f" />
             </button>

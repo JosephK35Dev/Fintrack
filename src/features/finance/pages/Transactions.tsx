@@ -2,6 +2,7 @@ import { useState } from 'react'
 import {
   ArrowDownLeft,
   ArrowUpRight,
+  CalendarDays,
   Inbox,
   Pencil,
   Plus,
@@ -13,6 +14,7 @@ import { daysAgo, money, sum, uid } from '../../../lib'
 import { sorted } from './Dashboard'
 import { deleteMovimiento } from '../services/movimientos'
 import { btn, Card, Empty, Field, inp, Modal, Title } from '../../../shared/ui'
+import { MobileFinanceHeader } from './MobileFinanceHeader'
 const etiquetaDia = (fecha: string) => {
   const f = fecha.slice(0, 10)
   if (f === daysAgo(0)) return 'Hoy'
@@ -198,10 +200,16 @@ export function Movimientos({ s }: { s: Store }) {
   const [fechaDesde, setFechaDesde] = useState('')
   const [fechaHasta, setFechaHasta] = useState('')
   const [abierto, setAbierto] = useState<string | null>(null)
+  const [showFilters, setShowFilters] = useState(false)
+  const [hideAmounts, setHideAmounts] = useState(false)
+  const [mes, setMes] = useState('')
+  const mask = (value: number) => hideAmounts ? '$ ••••••' : money(value)
+  const months = Array.from(new Set(s.movs.map(movement => movement.fecha.slice(0, 7)))).filter(value => /^\d{4}-\d{2}$/.test(value)).sort((a, b) => b.localeCompare(a))
 
   const list = sorted(s.movs).filter(
     m =>
       m.desc.toLowerCase().includes(q.toLowerCase()) &&
+      (!mes || m.fecha.slice(0, 7) === mes) &&
       (!tipo || m.tipo === tipo) &&
       (!cat || m.cat === cat) &&
       (!cart ||
@@ -219,7 +227,7 @@ export function Movimientos({ s }: { s: Store }) {
   const ingresosFiltrados = sum(list, 'ingreso')
   const gastosFiltrados = sum(list, 'gasto')
   const balanceFiltrado = ingresosFiltrados - gastosFiltrados
-  const filtrado = list.length !== s.movs.length
+  const filtrado = list.length !== s.movs.length || !!mes
 
   const cambiarModoFecha = (nuevoModo: typeof modoFecha) => {
     setModoFecha(nuevoModo)
@@ -262,8 +270,9 @@ export function Movimientos({ s }: { s: Store }) {
   })
 
   return (
-    <div className="ui-screen app-view app-view--movimientos">
-      <header className="ui-head">
+    <div className="ui-screen app-view app-view--movimientos finance-ref-view finance-ref-transactions">
+      <MobileFinanceHeader page="movs" title="Movimientos" hidden={hideAmounts} onToggleHidden={() => setHideAmounts(value => !value)} onAction={() => setShowFilters(value => !value)} />
+      <header className="ui-head finance-desktop-heading">
         <div>
           <h1 className="ui-title">Movimientos</h1>
           <p className="ui-sub">
@@ -278,31 +287,41 @@ export function Movimientos({ s }: { s: Store }) {
       <div className="ui-sum" aria-live="polite">
         <div className="ui-card">
           <small>Ingresos{filtrado ? ' filtrados' : ''}</small>
-          <b style={{ color: 'var(--ui-brand)' }}>{money(ingresosFiltrados)}</b>
+          <b style={{ color: 'var(--ui-brand)' }}>{mask(ingresosFiltrados)}</b>
         </div>
         <div className="ui-card">
           <small>Egresos{filtrado ? ' filtrados' : ''}</small>
-          <b style={{ color: 'var(--ui-neg)' }}>{money(gastosFiltrados)}</b>
+          <b style={{ color: 'var(--ui-neg)' }}>{mask(gastosFiltrados)}</b>
         </div>
         <div className="ui-card">
           <small>Balance{filtrado ? ' filtrado' : ''}</small>
           <b style={{ color: balanceFiltrado >= 0 ? 'var(--ui-brand)' : 'var(--ui-neg)' }}>
-            {money(balanceFiltrado)}
+            {mask(balanceFiltrado)}
           </b>
         </div>
       </div>
 
-      <div className="ui-tools">
-        <label className="ui-srch">
-          <Search size={18} />
-          <input
-            className="ui-in"
-            placeholder="Buscar movimiento"
-            aria-label="Buscar movimiento"
-            value={q}
-            onChange={e => setQ(e.target.value)}
-          />
-        </label>
+      <div className={`ui-tools ${showFilters ? 'filters-expanded' : ''}`}>
+        <div className="finance-search-row">
+          <label className="ui-srch">
+            <Search size={18} />
+            <input
+              className="ui-in"
+              placeholder="Buscar movimiento"
+              aria-label="Buscar movimiento"
+              value={q}
+              onChange={e => setQ(e.target.value)}
+            />
+          </label>
+          <label className={`finance-month ${mes ? 'has-value' : ''}`} title="Filtrar por mes">
+            <CalendarDays size={15} />
+            <span>{mes ? new Intl.DateTimeFormat('es-CO', { month: 'short', year: 'numeric' }).format(new Date(`${mes}-15T12:00:00`)) : 'Todo'}</span>
+            <select aria-label="Seleccionar mes" value={mes} onChange={event => setMes(event.target.value)}>
+              <option value="">Todo el historial</option>
+              {months.map(value => <option key={value} value={value}>{new Intl.DateTimeFormat('es-CO', { month: 'long', year: 'numeric' }).format(new Date(`${value}-15T12:00:00`))}</option>)}
+            </select>
+          </label>
+        </div>
 
         <div className="ui-chips" role="group" aria-label="Filtrar por tipo">
           {([['', 'Todos'], ['ingreso', 'Ingresos'], ['gasto', 'Gastos']] as const).map(([v, l]) => (
@@ -411,7 +430,7 @@ export function Movimientos({ s }: { s: Store }) {
             <section key={g.fecha}>
               <div className="ui-dayh">
                 <span>{etiquetaDia(g.fecha)}</span>
-                <span>{money(neto)}</span>
+                <span>{mask(neto)}</span>
               </div>
 
               {g.items.map(m => {
@@ -434,12 +453,12 @@ export function Movimientos({ s }: { s: Store }) {
                         <small>
                           <span className="ui-tag">{m.cat}</span>
                           {cartera?.nombre ?? 'Sin cartera'}
-                          {m.gmfAplicado && (m.gmfMonto ?? 0) > 0 && <span className="ml-2 text-mute">Incluye 4×1000: {money(m.gmfMonto ?? 0)}</span>}
+                          {m.gmfAplicado && (m.gmfMonto ?? 0) > 0 && <span className="ml-2 text-mute">Incluye 4×1000: {mask(m.gmfMonto ?? 0)}</span>}
                         </small>
                       </span>
                       <span className={`ui-amt ${ing ? 'ui-p' : 'ui-n'}`}>
                         {ing ? '+' : '−'}
-                        {money(m.monto + (ing ? 0 : (m.gmfMonto ?? 0)))}
+                        {mask(m.monto + (ing ? 0 : (m.gmfMonto ?? 0)))}
                       </span>
                     </button>
 

@@ -6,9 +6,13 @@ import { createCartera, deleteCartera, updateCartera } from '../services/cartera
 import { createTransferencia, deleteTransferencia } from '../services/transferencias'
 import { TransferModal } from './Transactions'
 import { btn, Card, Empty, Field, inp, Modal, Title } from '../../../shared/ui'
+import { MobileFinanceHeader } from './MobileFinanceHeader'
 export function Carteras({ s }: { s: Store }) {
   const [edit, setEdit] = useState<Cartera | null>(null)
   const [transferOpen, setTransferOpen] = useState(false)
+  const [hideAmounts, setHideAmounts] = useState(false)
+  const [soloIncluidas, setSoloIncluidas] = useState(false)
+  const mask = (value: number) => hideAmounts ? '$ ••••••' : money(value)
 
   const isNew =
     edit && !s.carts.some(c => c.id === edit.id)
@@ -16,6 +20,18 @@ export function Carteras({ s }: { s: Store }) {
   const total = s.carts
     .filter(c => c.incluirEnTotal)
     .reduce((a, c) => a + s.saldo(c.id), 0)
+  const totalPatrimonio = s.carts.reduce((a, c) => a + s.saldo(c.id), 0)
+  const ahorroProtegido = totalPatrimonio - total
+  const carterasVisibles = s.carts.filter(c => !soloIncluidas || c.incluirEnTotal)
+  const walletStyle = (name: string) => {
+    const value = name.toLocaleLowerCase('es-CO')
+    if (value.includes('nequi')) return { label: 'NQ', color: '#e879f9', background: 'rgba(232,121,249,.12)' }
+    if (value.includes('ahorro')) return { label: 'AH', color: '#60a5fa', background: 'rgba(96,165,250,.12)' }
+    if (value.includes('nu')) return { label: 'NU', color: '#a78bfa', background: 'rgba(167,139,250,.12)' }
+    if (value.includes('bancolombia')) return { label: 'BC', color: '#fbbf24', background: 'rgba(251,191,36,.12)' }
+    if (value.includes('efectivo') || value.includes('real')) return { label: 'EF', color: '#70d6a5', background: 'rgba(112,214,165,.12)' }
+    return { label: name.slice(0, 2).toLocaleUpperCase('es-CO'), color: '#70d6a5', background: 'rgba(112,214,165,.12)' }
+  }
 
   const save = async () => {
     if (!edit || !edit.nombre.trim()) return
@@ -187,8 +203,9 @@ export function Carteras({ s }: { s: Store }) {
   }
 
   return (
-    <div className="ui-screen app-view app-view--carteras">
-      <header className="ui-head">
+    <div className="ui-screen app-view app-view--carteras finance-ref-view finance-ref-wallets">
+      <MobileFinanceHeader page="carts" title="Carteras" hidden={hideAmounts} onToggleHidden={() => setHideAmounts(value => !value)} onAction={() => setSoloIncluidas(value => !value)} />
+      <header className="ui-head finance-desktop-heading">
         <div>
           <h1 className="ui-title">Carteras</h1>
           <p className="ui-sub">Tu dinero, repartido en un vistazo</p>
@@ -216,20 +233,32 @@ export function Carteras({ s }: { s: Store }) {
 
       <div className="ui-card ui-tot">
         <div>
-          <p className="ui-sub" style={{ margin: 0 }}>Total en tu balance</p>
-          <b>{money(total)}</b>
+          <p className="ui-sub" style={{ margin: 0 }}>Patrimonio líquido total</p>
+          <b>{mask(totalPatrimonio)}</b>
+          <div className="finance-wallet-summary">
+            <div><small>Disponible en uso</small><strong>{mask(total)}</strong></div>
+            <div><small>Ahorro protegido</small><strong>{mask(ahorroProtegido)}</strong></div>
+          </div>
         </div>
         <span className="ui-ic ui-g" style={{ width: 46, height: 46 }}>
           <Target size={20} />
         </span>
       </div>
 
-      {s.carts.length ? (
-        <div className="ui-grid">
-          {s.carts.map(c => (
+      <div className="finance-mobile-wallet-actions">
+        <button type="button" className="ui-ghost" onClick={() => { setEdit({ id: '', nombre: '', saldoInicial: 0, incluirEnTotal: true, aplicaGmf: false }) }}><Plus size={15} /> Nueva cartera</button>
+        <button type="button" className="ui-ghost" onClick={() => setTransferOpen(true)}><ArrowLeftRight size={15} /> Transferir</button>
+      </div>
+
+      {carterasVisibles.length ? (
+        <div className="ui-grid finance-wallet-grid">
+          {carterasVisibles.map(c => (
             <div key={c.id} className="ui-card ui-w">
               <div className="ui-top">
-                <h3>{c.nombre}</h3>
+                <div className="finance-wallet-heading">
+                  <span className="finance-wallet-symbol" style={{ color: walletStyle(c.nombre).color, background: walletStyle(c.nombre).background }}>{walletStyle(c.nombre).label}</span>
+                  <h3>{c.nombre}</h3>
+                </div>
                 <div style={{ display: 'flex' }}>
                   <button
                     type="button"
@@ -250,11 +279,11 @@ export function Carteras({ s }: { s: Store }) {
                 </div>
               </div>
 
-              <b>{money(s.saldo(c.id))}</b>
-              <small>Saldo actual</small>
+              <b>{mask(s.saldo(c.id))}</b>
+              <small>{c.incluirEnTotal ? 'En tu balance' : 'Ahorro protegido'}</small>
 
               <div className="ui-sw">
-                <span>{c.incluirEnTotal ? 'Incluida en el balance' : 'Fuera del balance'}</span>
+                <span>{c.incluirEnTotal ? 'Cuenta activa' : 'Fuera del disponible'}</span>
                 <button
                   type="button"
                   role="switch"
@@ -271,7 +300,7 @@ export function Carteras({ s }: { s: Store }) {
         <div className="ui-card">
           <div className="ui-empty">
             <span className="ui-ic ui-y"><Inbox size={20} /></span>
-            Todavía no tienes carteras.
+          {s.carts.length ? 'No hay carteras incluidas en el balance.' : 'Todavía no tienes carteras.'}
           </div>
         </div>
       )}
@@ -300,7 +329,7 @@ export function Carteras({ s }: { s: Store }) {
                     </p>
                     <small>{t.fecha}</small>
                   </div>
-                  <span className="ui-amt">{money(t.monto)}</span>
+                  <span className="ui-amt">{mask(t.monto)}</span>
                   <button
                     type="button"
                     className="ui-ib ui-d"
