@@ -59,6 +59,15 @@ button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 input, select, textarea { color-scheme: dark; }
 
+/* Safari en iPhone amplía la página al enfocar controles con texto menor a 16px. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 /* Cifras alineadas en montos y contadores */
 h1, h2, h3, p, span { font-variant-numeric: tabular-nums; }
 

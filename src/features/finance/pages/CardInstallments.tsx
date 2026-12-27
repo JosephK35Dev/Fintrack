@@ -43,7 +43,7 @@ function PurchaseModal({ s, categories, config, onClose, onSave }: { s: Store; c
   return <Modal title="Nueva compra a cuotas" onClose={onClose} position="lower">
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="¿Qué compraste?"><input autoFocus className={inp} value={form.descripcion} onChange={event => setForm({ ...form, descripcion: event.target.value })} placeholder="Ej. Computador" /></Field>
+        <Field label="¿Qué compraste?"><input className={inp} value={form.descripcion} onChange={event => setForm({ ...form, descripcion: event.target.value })} placeholder="Ej. Computador" /></Field>
         <Field label="Tarjeta (nombre para identificarla)"><input className={inp} value={form.tarjeta} onChange={event => setForm({ ...form, tarjeta: event.target.value })} placeholder="Ej. Visa Bancolombia" /></Field>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">

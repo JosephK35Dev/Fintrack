@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { Bell, CheckCheck, LoaderCircle, LogOut, Wallet } from 'lucide-react'
+import { Bell, CheckCheck, LoaderCircle, LogOut } from 'lucide-react'
 import { supabase } from '../../supabase'
 import { getNotificaciones, markAllNotificationsRead, markNotificationRead, type Notificacion } from '../finance/services/notificaciones'
+import { LoginScreen } from './LoginScreen'
 
 type AuthGateProps = {
   children: React.ReactNode
@@ -59,8 +60,18 @@ export default function AuthGate({ children }: AuthGateProps) {
 
   useEffect(() => {
     const openNotifications = () => setNotificationsOpen(true)
+    const requestSignOut = () => {
+      setError(null)
+      void supabase.auth.signOut().then(({ error: signOutError }) => {
+        if (signOutError) setError('No se pudo cerrar la sesión. Inténtalo de nuevo.')
+      })
+    }
     window.addEventListener('fintrack:open-notifications', openNotifications)
-    return () => window.removeEventListener('fintrack:open-notifications', openNotifications)
+    window.addEventListener('fintrack:sign-out', requestSignOut)
+    return () => {
+      window.removeEventListener('fintrack:open-notifications', openNotifications)
+      window.removeEventListener('fintrack:sign-out', requestSignOut)
+    }
   }, [])
 
   const unreadCount = notifications.filter(item => !item.leidaEn).length
@@ -119,44 +130,7 @@ export default function AuthGate({ children }: AuthGateProps) {
   }
 
   if (!session) {
-    return (
-      <main className="relative grid min-h-screen place-items-center overflow-hidden px-5 py-12">
-        <div className="pointer-events-none absolute -left-28 -top-36 h-96 w-96 rounded-full bg-brand/[0.08] blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-44 -right-28 h-[28rem] w-[28rem] rounded-full bg-indigo-400/[0.06] blur-3xl" />
-
-        <section className="glass-soft relative w-full max-w-[410px] rounded-[28px] p-7 shadow-2xl shadow-black/30 sm:p-9">
-          <div className="mb-8 flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand text-bg shadow-lg shadow-brand/10">
-              <Wallet size={22} aria-hidden="true" />
-            </span>
-            <div>
-              <p className="font-display text-xl font-semibold tracking-tight text-ink">FinTrack</p>
-              <p className="mt-0.5 text-xs text-mute">Tus finanzas, en orden</p>
-            </div>
-          </div>
-
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-ink">Bienvenido</h1>
-          <p className="mt-2 text-sm leading-6 text-mute">Inicia sesión con Google para continuar a FinTrack.</p>
-
-          <button
-            type="button"
-            onClick={signInWithGoogle}
-            disabled={isSigningIn}
-            className="mt-7 flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-bg transition hover:bg-[#8be1b8] disabled:cursor-wait disabled:opacity-70"
-          >
-            {isSigningIn ? (
-              <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
-            ) : (
-              <span aria-hidden="true" className="grid h-[19px] w-[19px] place-items-center rounded-full bg-white font-bold text-[#4285f4]">G</span>
-            )}
-            {isSigningIn ? 'Abriendo Google…' : 'Continuar con Google'}
-          </button>
-
-          {error && <p role="alert" className="mt-4 rounded-xl border border-[#ff7b7b]/20 bg-[#ff7b7b]/[0.07] px-3 py-2.5 text-sm text-[#ff9a9a]">{error}</p>}
-          <p className="mt-6 text-center text-xs leading-5 text-mute">Solo se solicitará acceso básico para identificar tu cuenta.</p>
-        </section>
-      </main>
-    )
+    return <LoginScreen error={error} isSigningIn={isSigningIn} onSignIn={() => void signInWithGoogle()} />
   }
 
   return (

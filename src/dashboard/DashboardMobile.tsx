@@ -9,6 +9,7 @@ import {
   ChevronRight,
   Eye,
   EyeOff,
+  LogOut,
 } from 'lucide-react'
 import { Store, daysAgo, money, totalMovimiento, uid } from '../lib'
 import { useDashboardData } from '../features/finance/hooks/useDashboardData'
@@ -61,6 +62,7 @@ export function DashboardMobile({
 }) {
   const d = useDashboardData(s)
   const [hide, setHide] = useState(false)
+  const [accountOpen, setAccountOpen] = useState(false)
   const [mini, setMini] = useState(false)
   const [scrub, setScrub] = useState<number | null>(null)
   const [railIdx, setRailIdx] = useState(0)
@@ -69,6 +71,7 @@ export function DashboardMobile({
   const [presupuesto, setPresupuesto] = useState<PresupuestoMensual | null>(null)
   const bigRef = useRef<HTMLDivElement>(null)
   const sparkRef = useRef<HTMLDivElement>(null)
+  const accountRef = useRef<HTMLDivElement>(null)
 
   const animado = useCountUp(d.total)
   const mask = (n: number) => (hide ? '$ ••••••' : money(n))
@@ -87,6 +90,22 @@ export function DashboardMobile({
     const t = setTimeout(() => setReady(true), 80)
     return () => clearTimeout(t)
   }, [])
+
+  useEffect(() => {
+    if (!accountOpen) return
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (!accountRef.current?.contains(event.target as Node)) setAccountOpen(false)
+    }
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setAccountOpen(false)
+    }
+    document.addEventListener('pointerdown', closeOnOutsideClick)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [accountOpen])
 
   useEffect(() => {
     let alive = true
@@ -177,7 +196,29 @@ export function DashboardMobile({
               {hide ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
             <button className="mb-round mb-notifications" onClick={() => window.dispatchEvent(new Event('fintrack:open-notifications'))} aria-label="Abrir notificaciones"><Bell size={17} /></button>
-            <div className="mb-avatar" aria-label="Joseph Rubio">JR</div>
+            <div className="mb-account-wrap" ref={accountRef}>
+              <button
+                type="button"
+                className="mb-avatar"
+                onClick={() => setAccountOpen(open => !open)}
+                aria-label="Abrir opciones de cuenta"
+                aria-expanded={accountOpen}
+                aria-haspopup="menu"
+                title="Cuenta"
+              >JR</button>
+              {accountOpen && <div className="mb-account-menu" role="menu" aria-label="Opciones de cuenta">
+                <p className="mb-account-label">Cuenta FinTrack</p>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="mb-account-logout"
+                  onClick={() => {
+                    setAccountOpen(false)
+                    window.dispatchEvent(new Event('fintrack:sign-out'))
+                  }}
+                ><LogOut size={15} aria-hidden="true" />Cerrar sesión</button>
+              </div>}
+            </div>
           </div>
         </header>
 

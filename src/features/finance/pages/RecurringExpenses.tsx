@@ -97,7 +97,7 @@ function RecurringModal({
   return (
     <Modal title={item ? 'Editar gasto recurrente' : 'Nuevo gasto recurrente'} onClose={onClose} position="lower">
       <div className="space-y-4">
-        <Field label="Descripción"><input className={inp} value={form.descripcion} onChange={event => setForm({ ...form, descripcion: event.target.value })} placeholder="Ej. Plan de celular" autoFocus /></Field>
+        <Field label="Descripción"><input className={inp} value={form.descripcion} onChange={event => setForm({ ...form, descripcion: event.target.value })} placeholder="Ej. Plan de celular" /></Field>
         <Field label="Monto"><input className={inp} type="number" min="1" step="1000" inputMode="numeric" value={form.monto || ''} onChange={event => setForm({ ...form, monto: Math.max(0, Number(event.target.value)) })} placeholder="0" /></Field>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Categoría"><select className={inp} value={form.categoriaId} onChange={event => setForm({ ...form, categoriaId: event.target.value })}><option value="" disabled>Selecciona una categoría</option>{categories.map(category => <option key={category.id} value={category.id}>{category.nombre}</option>)}</select></Field>

@@ -172,7 +172,6 @@ export function Config({ s }: { s: Store }) {
               {editing === c ? (
                 <div className="flex flex-1 items-center gap-2">
                   <input
-                    autoFocus
                     className={inp}
                     value={editName}
                     onChange={e =>

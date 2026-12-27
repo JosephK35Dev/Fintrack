@@ -27,7 +27,7 @@ function LoanModal({ carts, onClose, onSave }: { carts: Store['carts']; onClose:
   }
   return <Modal title="Registrar préstamo" onClose={onClose} position="lower">
     <div className="space-y-4">
-      <Field label="¿A quién le prestaste?"><input autoFocus className={inp} value={form.persona} onChange={event => setForm({ ...form, persona: event.target.value })} placeholder="Nombre de la persona" /></Field>
+      <Field label="¿A quién le prestaste?"><input className={inp} value={form.persona} onChange={event => setForm({ ...form, persona: event.target.value })} placeholder="Nombre de la persona" /></Field>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Monto prestado"><input className={inp} type="number" min="1" step="1000" inputMode="numeric" value={form.monto || ''} onChange={event => setForm({ ...form, monto: Math.max(0, Number(event.target.value)) })} placeholder="0" /></Field>
         <Field label="Fecha del préstamo"><input className={inp} type="date" value={form.fecha} onChange={event => setForm({ ...form, fecha: event.target.value })} /></Field>
