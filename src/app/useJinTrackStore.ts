@@ -10,7 +10,7 @@ import { getMoto } from '../features/moto/services/moto'
 import { getMantenimientosMoto } from '../features/moto/services/mantenimientosMoto'
 import { getGastosMoto } from '../features/moto/services/gastosMoto'
 
-export function useFinTrackStore() {
+export function useJinTrackStore() {
   const [transferModalOpen, setTransferModalOpen] = useState(false)
   const [movs, setMovs] =
     useState<Mov[]>([])

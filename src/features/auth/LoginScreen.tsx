@@ -9,7 +9,7 @@ type LoginScreenProps = {
 export function LoginScreen({ error, isSigningIn, onSignIn }: LoginScreenProps) {
   return (
     <div className="login-shell">
-      <main className="phone-frame" aria-label="Pantalla de inicio de sesión de FinTrack">
+      <main className="phone-frame" aria-label="Pantalla de inicio de sesión de JinTrack">
         <div className="ambient-bg" aria-hidden="true">
           <div className="ambient-glow" />
           <div className="mesh-dots" />
@@ -36,7 +36,7 @@ export function LoginScreen({ error, isSigningIn, onSignIn }: LoginScreenProps) 
                 <path d="M21 12h-5a2 2 0 0 0 0 4h5v-4z" /><path d="m6.5 13 2.5-2.5 2 2 3-3" />
               </svg>
             </div>
-            <div className="wordmark-row"><span className="wordmark">FinTrack</span></div>
+            <div className="wordmark-row"><span className="wordmark">JinTrack</span></div>
             <span className="badge-pill"><span className="badge-dot" />Finanzas personales</span>
           </header>
 

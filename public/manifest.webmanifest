@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "FinTrack · Finanzas personales",
-  "short_name": "FinTrack",
+  "name": "JinTrack · Finanzas personales",
+  "short_name": "JinTrack",
   "description": "Control personal de finanzas, ahorros y gastos de moto.",
   "lang": "es-CO",
   "start_url": "/",

@@ -74,11 +74,11 @@ export default function AuthGate({ children }: AuthGateProps) {
         if (signOutError) setError('No se pudo cerrar la sesión. Inténtalo de nuevo.')
       })
     }
-    window.addEventListener('fintrack:open-notifications', openNotifications)
-    window.addEventListener('fintrack:sign-out', requestSignOut)
+    window.addEventListener('jintrack:open-notifications', openNotifications)
+    window.addEventListener('jintrack:sign-out', requestSignOut)
     return () => {
-      window.removeEventListener('fintrack:open-notifications', openNotifications)
-      window.removeEventListener('fintrack:sign-out', requestSignOut)
+      window.removeEventListener('jintrack:open-notifications', openNotifications)
+      window.removeEventListener('jintrack:sign-out', requestSignOut)
     }
   }, [])
 

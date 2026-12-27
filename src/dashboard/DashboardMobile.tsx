@@ -195,7 +195,7 @@ export function DashboardMobile({
             <button className="mb-round" onClick={() => setHide(v => !v)} aria-label={hide ? 'Mostrar montos' : 'Ocultar montos'} aria-pressed={hide}>
               {hide ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
-            <button className="mb-round mb-notifications" onClick={() => window.dispatchEvent(new Event('fintrack:open-notifications'))} aria-label="Abrir notificaciones"><Bell size={17} /></button>
+            <button className="mb-round mb-notifications" onClick={() => window.dispatchEvent(new Event('jintrack:open-notifications'))} aria-label="Abrir notificaciones"><Bell size={17} /></button>
             <div className="mb-account-wrap" ref={accountRef}>
               <button
                 type="button"
@@ -207,14 +207,14 @@ export function DashboardMobile({
                 title="Cuenta"
               >JR</button>
               {accountOpen && <div className="mb-account-menu" role="menu" aria-label="Opciones de cuenta">
-                <p className="mb-account-label">Cuenta FinTrack</p>
+                <p className="mb-account-label">Cuenta JinTrack</p>
                 <button
                   type="button"
                   role="menuitem"
                   className="mb-account-logout"
                   onClick={() => {
                     setAccountOpen(false)
-                    window.dispatchEvent(new Event('fintrack:sign-out'))
+                    window.dispatchEvent(new Event('jintrack:sign-out'))
                   }}
                 ><LogOut size={15} aria-hidden="true" />Cerrar sesión</button>
               </div>}

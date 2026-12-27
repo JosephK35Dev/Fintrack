@@ -23,7 +23,7 @@ export function MobileFinanceHeader({
           <button type="button" aria-label={hidden ? 'Mostrar saldos' : 'Ocultar saldos'} aria-pressed={hidden} onClick={onToggleHidden}>
             {hidden ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
-          <button type="button" aria-label="Abrir notificaciones" onClick={() => window.dispatchEvent(new Event('fintrack:open-notifications'))}>
+          <button type="button" aria-label="Abrir notificaciones" onClick={() => window.dispatchEvent(new Event('jintrack:open-notifications'))}>
             <Bell size={16} />
           </button>
           <button type="button" aria-label="Opciones de esta pantalla" onClick={onAction}>

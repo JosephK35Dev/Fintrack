@@ -160,7 +160,7 @@ export function CardInstallments({ s, categories }: { s: Store; categories: Cate
           <ChevronDown size={17} className="shrink-0 text-mute transition-transform group-open:rotate-180" />
         </summary>
         <div className="mt-4 border-t border-white/[0.07] pt-4">
-          <p className="mb-3 text-xs text-mute">Edita los días del ciclo y la anticipación del aviso. FinTrack revisa las cuotas desde el mediodía cuando está abierto.</p>
+          <p className="mb-3 text-xs text-mute">Edita los días del ciclo y la anticipación del aviso. JinTrack revisa las cuotas desde el mediodía cuando está abierto.</p>
           <div className="grid gap-3 sm:grid-cols-3">
             <Field label="Día de corte"><input className={inp} type="number" min="1" max="31" value={config.diaCorte} onChange={event => { setConfigSaved(false); setConfig({ ...config, diaCorte: Math.min(31, Math.max(1, Number(event.target.value) || 1)) }) }} /></Field>
             <Field label="Día límite de pago"><input className={inp} type="number" min="1" max="31" value={config.diaPago} onChange={event => { setConfigSaved(false); setConfig({ ...config, diaPago: Math.min(31, Math.max(1, Number(event.target.value) || 1)) }) }} /></Field>

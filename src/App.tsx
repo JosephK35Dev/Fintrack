@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowLeftRight, LayoutDashboard, Plus, Settings, Target, Wallet } from 'lucide-react'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import { supabase } from './supabase'
-import { useFinTrackStore } from './app/useFinTrackStore'
+import { useJinTrackStore } from './app/useJinTrackStore'
 import { NAV, TABS } from './app/navigation'
 import { Mov, Transferencia, money, totalMovimiento } from './lib'
 import { Analisis, AlertModal, Carteras, Dashboard, DashboardMobile, Metas, MotoPage, MovModal, Movimientos, TransferModal } from './Pages'
@@ -48,7 +48,7 @@ export default function App() {
   // MOVIMIENTOS
   // ─────────────────────────────────────
 
-  const { s, movs, setMovs, transfers, setTransfers, alert, setAlert, modal, setModal, transferModalOpen, setTransferModalOpen } = useFinTrackStore()
+  const { s, movs, setMovs, transfers, setTransfers, alert, setAlert, modal, setModal, transferModalOpen, setTransferModalOpen } = useJinTrackStore()
   const [recurringDueCount, setRecurringDueCount] = useState(0)
 
   useEffect(() => {
@@ -65,11 +65,11 @@ export default function App() {
     }
     void refreshDueCount()
     const timer = window.setInterval(() => { void refreshDueCount() }, 60_000)
-    window.addEventListener('fintrack:recurring-updated', refreshDueCount)
+    window.addEventListener('jintrack:recurring-updated', refreshDueCount)
     return () => {
       alive = false
       window.clearInterval(timer)
-      window.removeEventListener('fintrack:recurring-updated', refreshDueCount)
+      window.removeEventListener('jintrack:recurring-updated', refreshDueCount)
     }
   }, [])
 
@@ -279,7 +279,7 @@ export default function App() {
             <span className="grid h-[26px] w-[26px] place-items-center rounded-lg bg-brand text-bg">
               <Wallet size={16} />
             </span>
-            FinTrack
+            JinTrack
           </div>
 
           <nav
