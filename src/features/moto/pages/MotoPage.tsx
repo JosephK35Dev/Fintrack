@@ -549,7 +549,7 @@ export function MotoPage({ s }: { s: Store }) {
       </div>
 
       {editandoMoto && (
-        <Modal title="Información de la moto" onClose={cerrarEdicionMoto} position="lower">
+        <Modal title="Información de la moto" onClose={cerrarEdicionMoto} position="top">
           <div className="max-h-[72vh] space-y-4 overflow-y-auto pr-1">
             <div className="grid gap-3 sm:grid-cols-2">
               {campo('Nombre', <input value={motoForm.nombre} onChange={e => setMotoField('nombre', e.target.value)} className={inp} />)}
@@ -603,7 +603,7 @@ export function MotoPage({ s }: { s: Store }) {
       )}
 
       {mantenimientoFormOpen && (
-        <Modal title={mantenimientoEditando ? 'Editar mantenimiento' : 'Registrar mantenimiento'} onClose={() => setMantenimientoFormOpen(false)} position="lower">
+        <Modal title={mantenimientoEditando ? 'Editar mantenimiento' : 'Registrar mantenimiento'} onClose={() => setMantenimientoFormOpen(false)} position="top">
           <div className="max-h-[72vh] space-y-4 overflow-y-auto pr-1">
             {campo('Tipo', <input list="tipos-mantenimiento-moto" value={mantenimientoForm.tipo} onChange={e => setMantenimientoField('tipo', e.target.value)} className={inp} placeholder="Ej. Cambio de aceite" />)}
             <datalist id="tipos-mantenimiento-moto">{tiposSugeridos.map(tipo => <option key={tipo} value={tipo} />)}</datalist>

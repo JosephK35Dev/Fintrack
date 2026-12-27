@@ -25,7 +25,7 @@ function LoanModal({ carts, onClose, onSave }: { carts: Store['carts']; onClose:
     setSaving(true)
     try { await onSave(form) } finally { setSaving(false) }
   }
-  return <Modal title="Registrar préstamo" onClose={onClose} position="lower">
+  return <Modal title="Registrar préstamo" onClose={onClose} position="top">
     <div className="space-y-4">
       <Field label="¿A quién le prestaste?"><input className={inp} value={form.persona} onChange={event => setForm({ ...form, persona: event.target.value })} placeholder="Nombre de la persona" /></Field>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -50,7 +50,7 @@ function PaymentModal({ loan, carts, onClose, onSave }: { loan: Prestamo; carts:
     setSaving(true)
     try { await onSave(form) } finally { setSaving(false) }
   }
-  return <Modal title={`Abono de ${loan.persona}`} onClose={onClose} position="lower">
+  return <Modal title={`Abono de ${loan.persona}`} onClose={onClose} position="top">
     <div className="space-y-4">
       <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-3"><span className="text-xs text-mute">Saldo pendiente</span><b className="mt-1 block text-lg tabular-nums">{money(remaining)}</b></div>
       <Field label="Monto del abono"><input className={inp} type="number" min="1" max={remaining} step="1000" inputMode="numeric" value={form.monto || ''} onChange={event => setForm({ ...form, monto: Math.max(0, Number(event.target.value)) })} /></Field>

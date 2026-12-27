@@ -298,7 +298,7 @@ export function Metas({ s }: { s: Store }) {
         <Modal
           title={isNew ? 'Nueva meta' : 'Editar meta'}
           onClose={() => setEdit(null)}
-          position="lower"
+          position="top"
         >
           <div className="space-y-3">
             <Field label="Nombre">

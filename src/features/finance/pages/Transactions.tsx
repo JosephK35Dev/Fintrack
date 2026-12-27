@@ -75,6 +75,7 @@ export function MovModal({
     <Modal
       title={mov && s.movs.some(x => x.id === mov.id) ? 'Editar movimiento' : 'Nuevo movimiento'}
       onClose={onClose}
+      position="bottom"
     >
       <div className="space-y-4">
         <div
@@ -534,6 +535,7 @@ export function TransferModal({
     <Modal
       title="Nueva transferencia"
       onClose={onClose}
+      position="bottom"
     >
       <div className="space-y-3">
 

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { AlertTriangle, Inbox, Info, Trash2, X } from 'lucide-react'
 import type { AlertOptions } from '../lib'
 import { money } from '../lib'
@@ -154,17 +154,22 @@ export function Modal({
   title,
   onClose,
   children,
-  position = 'bottom',
+  position = 'top',
 }: {
   title: string
   onClose: () => void
   children: ReactNode
   position?: 'bottom' | 'center' | 'raised' | 'lower' | 'top'
 }) {
+  useEffect(() => {
+    if (position === 'bottom') return
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [position])
+
   const centered = position !== 'bottom'
   const verticalPosition = centered
     ? position === 'top'
-      ? 'items-start px-4 pt-[calc(6rem+env(safe-area-inset-top))] pb-4 md:items-center md:p-4'
+      ? 'items-start px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-4'
       : position === 'lower'
         ? 'items-center px-4 pt-[calc(20rem+env(safe-area-inset-top))] pb-4 md:items-center md:p-4'
         : `items-center px-4 pt-4 ${position === 'raised' ? 'pb-12' : 'pb-4'} md:items-center md:p-4`

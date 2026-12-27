@@ -350,7 +350,7 @@ export function Carteras({ s }: { s: Store }) {
         <Modal
           title={isNew ? 'Nueva cartera' : 'Editar cartera'}
           onClose={() => setEdit(null)}
-          position="lower"
+          position="top"
         >
           <div className="space-y-3">
             <Field label="Nombre">

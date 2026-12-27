@@ -40,7 +40,7 @@ function PurchaseModal({ s, categories, config, onClose, onSave }: { s: Store; c
     setSaving(true)
     try { await onSave(form) } finally { setSaving(false) }
   }
-  return <Modal title="Nueva compra a cuotas" onClose={onClose} position="lower">
+  return <Modal title="Nueva compra a cuotas" onClose={onClose} position="top">
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="¿Qué compraste?"><input className={inp} value={form.descripcion} onChange={event => setForm({ ...form, descripcion: event.target.value })} placeholder="Ej. Computador" /></Field>
