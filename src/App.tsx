@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeftRight, LayoutDashboard, Plus, Settings, Target, Wallet } from 'lucide-react'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import { supabase } from './supabase'
@@ -50,6 +50,30 @@ export default function App() {
 
   const [showMore, setShowMore] =
     useState(false)
+  const moreMenuRef = useRef<HTMLDivElement>(null)
+  const moreButtonRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!showMore) return
+    const closeOutsideMenu = (event: PointerEvent) => {
+      const target = event.target as Node
+      if (moreMenuRef.current?.contains(target) || moreButtonRef.current?.contains(target)) return
+      setShowMore(false)
+    }
+    const closeOnScroll = () => setShowMore(false)
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowMore(false)
+    }
+
+    document.addEventListener('pointerdown', closeOutsideMenu)
+    window.addEventListener('scroll', closeOnScroll, { capture: true, passive: true })
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutsideMenu)
+      window.removeEventListener('scroll', closeOnScroll, true)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [showMore])
 
   const [showFinance, setShowFinance] =
     useState(false)
@@ -421,7 +445,7 @@ export default function App() {
     p-3
     shadow-2xl
     backdrop-blur-2xl
-  ">
+  " ref={moreMenuRef}>
 
           <div className="grid grid-cols-2 gap-2">
 
@@ -487,7 +511,7 @@ export default function App() {
           <button className={page === 'movs' ? 'mb-on' : ''} onClick={() => { setPage('movs'); setShowMore(false); setShowFinance(false) }}><ArrowLeftRight size={22} />Movs</button>
           <button className="mb-fab" aria-label="Nuevo movimiento" onClick={() => { s.openMov(); setShowMore(false); setShowFinance(false) }}><Plus size={26} /></button>
           <button className={page === 'metas' ? 'mb-on' : ''} onClick={() => { setPage('metas'); setShowMore(false); setShowFinance(false) }}><Target size={22} />Metas</button>
-          <button className={showMore || showFinance ? 'mb-on' : ''} onClick={() => { setShowMore(!showMore); setShowFinance(false) }}><Wallet size={22} />Más</button>
+          <button ref={moreButtonRef} className={showMore || showFinance ? 'mb-on' : ''} onClick={() => { setShowMore(!showMore); setShowFinance(false) }}><Wallet size={22} />Más</button>
         </nav>
       </div></div>}
 

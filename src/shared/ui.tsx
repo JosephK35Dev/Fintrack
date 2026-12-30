@@ -177,6 +177,7 @@ export function Modal({
 
   return (
     <div
+      data-modal-overlay="true"
       className={`
         animate-fade
         fixed inset-0 z-50
@@ -266,6 +267,7 @@ export function AlertModal({
 
   return (
     <div
+      data-modal-overlay="true"
       className="
         animate-fade
         fixed inset-0 z-[60]
