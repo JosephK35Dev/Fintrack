@@ -61,6 +61,10 @@ input, select, textarea { color-scheme: dark; }
 
 /* Safari en iPhone amplía la página al enfocar controles con texto menor a 16px. */
 @media (max-width: 767px) {
+  .mobile-safe-top {
+    padding-top: max(56px, calc(1rem + env(safe-area-inset-top, 0px)));
+  }
+
   input:not([type="checkbox"]):not([type="radio"]),
   select,
   textarea {

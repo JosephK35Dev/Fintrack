@@ -5,7 +5,7 @@
 .mb-dashboard{--mb-bg:#0a0d0f}
 .mb-dashboard *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 .mb-dashboard{background:var(--mb-bg);scroll-padding-top:env(safe-area-inset-top,0px)}
-.mb-dashboard{background:var(--mb-bg);color:var(--mb-ink);font:400 15px/1.45 var(--mb-body);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;padding-top:env(safe-area-inset-top,0px);overscroll-behavior-y:none}
+.mb-dashboard{background:var(--mb-bg);color:var(--mb-ink);font:400 15px/1.45 var(--mb-body);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;padding-top:max(56px,env(safe-area-inset-top,0px));overscroll-behavior-y:none}
 .mb-dashboard body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--mb-bg);z-index:30}
 .mb-dashboard button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
 .mb-dashboard button:active{transform:scale(.96)}

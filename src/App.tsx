@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { ArrowLeftRight, LayoutDashboard, Plus, Settings, Target, Wallet } from 'lucide-react'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import { supabase } from './supabase'
@@ -57,6 +57,18 @@ export default function App() {
   const isMobile = useMediaQuery('(max-width: 767px)')
   const [page, setPage] =
     useState<string>('dash')
+
+  useLayoutEffect(() => {
+    const previousRestoration = window.history.scrollRestoration
+    window.history.scrollRestoration = 'manual'
+    return () => { window.history.scrollRestoration = previousRestoration }
+  }, [])
+
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+    const frame = window.requestAnimationFrame(() => window.scrollTo(0, 0))
+    return () => window.cancelAnimationFrame(frame)
+  }, [page])
 
   // ─────────────────────────────────────
   // MOVIMIENTOS
@@ -334,7 +346,7 @@ export default function App() {
       <main className={`mx-auto ${
         page === 'dash'
           ? 'max-w-none !p-0'
-        : `${page === 'presupuesto' ? 'max-w-[1280px]' : 'max-w-[1120px]'} p-4 pb-28 md:px-5 md:pb-16 md:pt-2`
+        : `${page === 'presupuesto' ? 'max-w-[1280px]' : 'max-w-[1120px]'} p-4 pb-28 md:px-5 md:pb-16 md:pt-2 mobile-safe-top`
      }`}>
         {page === 'dash' && (isMobile ? <DashboardMobile s={s} displayName={displayName} onNavigate={setPage} /> : <Dashboard s={s} displayName={displayName} onNavigate={setPage} />)}
         {page === 'movs' && <Movimientos s={s} />}
