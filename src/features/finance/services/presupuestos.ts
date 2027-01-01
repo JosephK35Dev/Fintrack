@@ -7,6 +7,7 @@ export type PresupuestoMensual = {
   ahorroObjetivo: number
   carteraAhorroId: string | null
   limitesCategoria: Record<string, number>
+  heredadoDe?: string
 }
 
 type PresupuestoDB = {
@@ -28,14 +29,30 @@ const mapPresupuesto = (row: PresupuestoDB): PresupuestoMensual => ({
 })
 
 export async function getPresupuestoMensual(mes: string): Promise<PresupuestoMensual | null> {
+  const monthKey = mes.slice(0, 7)
+  const targetDate = `${monthKey}-01`
   const { data, error } = await supabase
     .from('presupuestos_mensuales')
     .select('id, mes, salario_fijo, ahorro_objetivo, cartera_ahorro_id, limites_categoria')
-    .eq('mes', `${mes}-01`)
+    .eq('mes', targetDate)
     .maybeSingle()
 
   if (error) throw error
-  return data ? mapPresupuesto(data as PresupuestoDB) : null
+  if (data) return mapPresupuesto(data as PresupuestoDB)
+
+  const { data: previous, error: previousError } = await supabase
+    .from('presupuestos_mensuales')
+    .select('id, mes, salario_fijo, ahorro_objetivo, cartera_ahorro_id, limites_categoria')
+    .lt('mes', targetDate)
+    .order('mes', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  if (previousError) throw previousError
+  if (!previous) return null
+
+  const inherited = mapPresupuesto(previous as PresupuestoDB)
+  return { ...inherited, id: '', mes: monthKey, heredadoDe: inherited.mes.slice(0, 7) }
 }
 
 export async function savePresupuestoMensual(

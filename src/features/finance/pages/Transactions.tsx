@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -193,20 +193,56 @@ export function MovModal({
 
 // ──────────────────────────────── Movimientos ────────────────────────────────
 
-export function Movimientos({ s }: { s: Store }) {
+export type MovimientosInitialFilter = {
+  startDate: string
+  endDate: string
+  categories: string[]
+  excludeCategories: boolean
+  requestId: number
+}
+
+const normalizeMovementCategory = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es-CO')
+
+export function Movimientos({
+  s,
+  initialFilter,
+  onInitialFilterApplied,
+}: {
+  s: Store
+  initialFilter?: MovimientosInitialFilter | null
+  onInitialFilterApplied?: (requestId: number) => void
+}) {
   const [q, setQ] = useState('')
   const [tipo, setTipo] = useState('')
-  const [cat, setCat] = useState('')
+  const [cat, setCat] = useState(initialFilter && !initialFilter.excludeCategories && initialFilter.categories.length === 1 ? initialFilter.categories[0] : '')
+  const [categoryGroup, setCategoryGroup] = useState(initialFilter && (initialFilter.excludeCategories || initialFilter.categories.length > 1) ? { categories: initialFilter.categories, exclude: initialFilter.excludeCategories } : null)
   const [cart, setCart] = useState('')
-  const [modoFecha, setModoFecha] = useState<'ninguno' | 'dia' | 'rango'>('ninguno')
-  const [fechaDesde, setFechaDesde] = useState('')
-  const [fechaHasta, setFechaHasta] = useState('')
+  const [modoFecha, setModoFecha] = useState<'ninguno' | 'dia' | 'rango'>(initialFilter ? 'rango' : 'ninguno')
+  const [fechaDesde, setFechaDesde] = useState(initialFilter?.startDate ?? '')
+  const [fechaHasta, setFechaHasta] = useState(initialFilter?.endDate ?? '')
   const [abierto, setAbierto] = useState<string | null>(null)
   const [showFilters, setShowFilters] = useState(false)
   const [hideAmounts, setHideAmounts] = useState(false)
   const [mes, setMes] = useState('')
   const mask = (value: number) => hideAmounts ? '$ ••••••' : money(value)
-  const months = Array.from(new Set(s.movs.map(movement => movement.fecha.slice(0, 7)))).filter(value => /^\d{4}-\d{2}$/.test(value)).sort((a, b) => b.localeCompare(a))
+  const months = Array.from(new Set([...s.movs.map(movement => movement.fecha.slice(0, 7)), ...(mes ? [mes] : [])])).filter(value => /^\d{4}-\d{2}$/.test(value)).sort((a, b) => b.localeCompare(a))
+
+  useEffect(() => {
+    if (!initialFilter) return
+    setQ('')
+    setTipo('')
+    setCat(!initialFilter.excludeCategories && initialFilter.categories.length === 1 ? initialFilter.categories[0] : '')
+    setCategoryGroup(initialFilter.excludeCategories || initialFilter.categories.length > 1
+      ? { categories: initialFilter.categories, exclude: initialFilter.excludeCategories }
+      : null)
+    setCart('')
+    setModoFecha('rango')
+    setFechaDesde(initialFilter.startDate)
+    setFechaHasta(initialFilter.endDate)
+    setMes('')
+    setShowFilters(true)
+    onInitialFilterApplied?.(initialFilter.requestId)
+  }, [initialFilter, onInitialFilterApplied])
 
   const list = sorted(s.movs).filter(
     m =>
@@ -214,6 +250,9 @@ export function Movimientos({ s }: { s: Store }) {
       (!mes || m.fecha.slice(0, 7) === mes) &&
       (!tipo || m.tipo === tipo) &&
       (!cat || m.cat === cat) &&
+      (!categoryGroup || (categoryGroup.exclude
+        ? normalizeMovementCategory(m.cat) === 'otros' || !categoryGroup.categories.some(name => normalizeMovementCategory(name) === normalizeMovementCategory(m.cat))
+        : categoryGroup.categories.includes(m.cat))) &&
       (!cart ||
         (cart === 'none'
           ? !m.cartera
@@ -229,7 +268,7 @@ export function Movimientos({ s }: { s: Store }) {
   const ingresosFiltrados = sum(list, 'ingreso')
   const gastosFiltrados = sum(list, 'gasto')
   const balanceFiltrado = ingresosFiltrados - gastosFiltrados
-  const filtrado = list.length !== s.movs.length || !!mes
+  const filtrado = list.length !== s.movs.length || !!mes || !!tipo || !!cat || !!categoryGroup || !!cart || modoFecha !== 'ninguno' || !!q
 
   const cambiarModoFecha = (nuevoModo: typeof modoFecha) => {
     setModoFecha(nuevoModo)
@@ -315,9 +354,9 @@ export function Movimientos({ s }: { s: Store }) {
               onChange={e => setQ(e.target.value)}
             />
           </label>
-          <label className={`finance-month ${mes ? 'has-value' : ''}`} title="Filtrar por mes">
+          <label className={`finance-month ${mes || (modoFecha === 'rango' && fechaDesde && fechaHasta) ? 'has-value' : ''}`} title="Filtrar por mes o rango de fechas">
             <CalendarDays size={15} />
-            <span>{mes ? new Intl.DateTimeFormat('es-CO', { month: 'short', year: 'numeric' }).format(new Date(`${mes}-15T12:00:00`)) : 'Todo'}</span>
+            <span>{mes ? new Intl.DateTimeFormat('es-CO', { month: 'short', year: 'numeric' }).format(new Date(`${mes}-15T12:00:00`)) : modoFecha === 'rango' && fechaDesde && fechaHasta ? 'Rango' : 'Todo'}</span>
             <select aria-label="Seleccionar mes" value={mes} onChange={event => setMes(event.target.value)}>
               <option value="">Todo el historial</option>
               {months.map(value => <option key={value} value={value}>{new Intl.DateTimeFormat('es-CO', { month: 'long', year: 'numeric' }).format(new Date(`${value}-15T12:00:00`))}</option>)}
@@ -341,17 +380,18 @@ export function Movimientos({ s }: { s: Store }) {
         <div className="ui-chips" role="group" aria-label="Filtrar por categoría">
           <button
             type="button"
-            className={`ui-chip ${cat === '' ? 'ui-on' : ''}`}
-            onClick={() => setCat('')}
+            className={`ui-chip ${cat === '' && !categoryGroup ? 'ui-on' : ''}`}
+            onClick={() => { setCat(''); setCategoryGroup(null) }}
           >
             Todas las categorías
           </button>
+          {categoryGroup && <button type="button" className="ui-chip ui-on" onClick={() => { setCat(''); setCategoryGroup(null) }}>{categoryGroup.exclude ? 'Otros + categorías sin límite' : 'Varias categorías'}</button>}
           {s.cats.map(c => (
             <button
               key={c}
               type="button"
               className={`ui-chip ${cat === c ? 'ui-on' : ''}`}
-              onClick={() => setCat(c)}
+              onClick={() => { setCat(c); setCategoryGroup(null) }}
             >
               {c}
             </button>

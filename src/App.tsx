@@ -17,6 +17,9 @@ import { getGastosRecurrentes } from './features/finance/services/gastosRecurren
 import { getPresupuestoMensual } from './features/finance/services/presupuestos'
 import { createNotifications } from './features/finance/services/notificaciones'
 import { getComprasTarjeta, getConfigTarjeta } from './features/finance/services/comprasTarjeta'
+import { getActiveBudgetMonth, getBudgetCycle, isWithinBudgetCycle } from './features/finance/utils/budgetCycle'
+
+type BudgetCategoryFilter = { startDate: string; endDate: string; categories: string[]; excludeCategories: boolean; requestId: number }
 
 const localISODate = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 const localMidday = (isoDate: string) => new Date(`${isoDate.slice(0, 10)}T12:00:00`)
@@ -77,6 +80,8 @@ export default function App() {
 
   const [showFinance, setShowFinance] =
     useState(false)
+  const [budgetCategoryFilter, setBudgetCategoryFilter] = useState<BudgetCategoryFilter | null>(null)
+  const budgetCategoryFilterId = useRef(0)
 
   const isMobile = useMediaQuery('(max-width: 767px)')
   const [page, setPage] =
@@ -127,7 +132,8 @@ export default function App() {
     let alive = true
     const checkAlerts = async () => {
       const today = new Date()
-      const month = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`
+      const month = getActiveBudgetMonth(today, s.movs)
+      const cycle = getBudgetCycle(month, s.movs)
       const notices: Array<{ clave: string; tipo: 'presupuesto' | 'ahorro' | 'recurrente' | 'tarjeta'; titulo: string; mensaje: string }> = []
       const [budgetResult, recurrenceResult, cardResult, cardConfigResult] = await Promise.allSettled([
         getPresupuestoMensual(month),
@@ -170,7 +176,7 @@ export default function App() {
 
       if (budget) {
         const selected = Object.keys(budget.limitesCategoria).filter(name => name !== 'Otros')
-        const monthExpenses = s.movs.filter(m => m.fecha.slice(0, 7) === month && m.tipo === 'gasto')
+        const monthExpenses = s.movs.filter(m => isWithinBudgetCycle(m.fecha, cycle) && m.tipo === 'gasto')
         const spendFor = (category: string) => monthExpenses
           .filter(m => category === 'Otros' ? m.cat === 'Otros' || !selected.includes(m.cat) : m.cat === category)
           .reduce((total, movement) => total + totalMovimiento(movement), 0)
@@ -187,7 +193,7 @@ export default function App() {
         }
 
         if (budget.carteraAhorroId && budget.ahorroObjetivo > 0) {
-          const saved = s.transfers.filter(t => t.fecha.slice(0, 7) === month)
+          const saved = s.transfers.filter(t => isWithinBudgetCycle(t.fecha, cycle))
             .reduce((total, transfer) => total + (transfer.hacia === budget.carteraAhorroId ? transfer.monto : 0) - (transfer.desde === budget.carteraAhorroId ? transfer.monto : 0), 0)
           const ratio = saved / budget.ahorroObjetivo
           const walletName = s.carts.find(c => c.id === budget.carteraAhorroId)?.nombre ?? 'tu cartera de ahorro'
@@ -373,10 +379,10 @@ export default function App() {
         : `${page === 'presupuesto' ? 'max-w-[1280px]' : 'max-w-[1120px]'} p-4 pb-28 md:px-5 md:pb-16 md:pt-2 mobile-safe-top`
      }`}>
         {page === 'dash' && (isMobile ? <DashboardMobile s={s} displayName={displayName} onNavigate={setPage} /> : <Dashboard s={s} displayName={displayName} onNavigate={setPage} />)}
-        {page === 'movs' && <Movimientos s={s} />}
+        {page === 'movs' && <Movimientos s={s} initialFilter={budgetCategoryFilter} onInitialFilterApplied={requestId => setBudgetCategoryFilter(current => current?.requestId === requestId ? null : current)} />}
         {page === 'carts' && <Carteras s={s} />}
         {page === 'metas' && <Metas s={s} />}
-        {page === 'presupuesto' && <Budget s={s} />}
+        {page === 'presupuesto' && <Budget s={s} onViewCategory={(startDate, endDate, categories, excludeCategories = false) => { budgetCategoryFilterId.current += 1; setBudgetCategoryFilter({ startDate, endDate, categories, excludeCategories, requestId: budgetCategoryFilterId.current }); setPage('movs') }} />}
         {page === 'recurrentes' && <RecurringExpenses s={s} />}
         {page === 'calendario' && <Calendar s={s} />}
         {page === 'prestamos' && <Loans s={s} />}
